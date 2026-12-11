@@ -1,0 +1,10 @@
+{
+  "name": "ai-room",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Room where people bring their own AIs and route work with @name",
+  "main": "relay.js",
+  "scripts": { "start": "node relay.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

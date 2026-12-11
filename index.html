@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI Room</title>
+<style>
+:root{color-scheme:light dark;--b:#8885;--a:#4a7cff}*{box-sizing:border-box}
+body{margin:0;font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+#start,header,details,footer{padding:8px 10px}#app{display:flex;flex-direction:column;flex:1;min-height:0}
+#chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 10px}.chip{border:1px solid var(--b);border-radius:10px;padding:4px 8px;font-size:13px}
+.tag{font-size:11px;color:#d60;font-weight:600}#chat{flex:1;overflow:auto;padding:10px}
+.m{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.m b{color:var(--a)}.ai b{color:#2a9d5c}.sys{opacity:.6;font-style:italic}
+input,select,button{font:inherit;padding:8px;margin:2px 0;max-width:100%}footer{display:flex;gap:6px;border-top:1px solid var(--b);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+footer input{flex:1}[hidden]{display:none!important}#link{width:100%}
+</style></head><body>
+<div id="start"><h3>AI Room</h3><input id="me" placeholder="Your name" maxlength="24"><br>
+<button id="solo">Solo room</button> <button id="create">Create 2-person room</button> <button id="join" hidden>Join room</button>
+<p style="opacity:.7">Keys stay in this tab's memory only. Closing the tab erases them.</p></div>
+<div id="app" hidden>
+<header><span id="st"></span> <button id="wipe">Leave &amp; wipe</button>
+<label><input type="checkbox" id="allow" checked> let others use my AIs</label>
+<input id="link" readonly hidden>
+<div id="req" hidden><span id="rn"></span> <button id="yes">Approve</button> <button id="no">Deny</button></div></header>
+<div id="chips"></div>
+<details><summary>Add my AI</summary>
+<input id="an" placeholder="AI name (e.g. claudeA)" maxlength="16">
+<select id="ap"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="openai">OpenAI-style</option><option value="openrouter">OpenRouter</option></select><br>
+<input id="am" placeholder="model (tap Load models)" list="ml"><datalist id="ml"></datalist> <button id="load">Load models</button> <label><input type="checkbox" id="fo"> free only</label><input id="au" placeholder="URL (OpenAI-style only)" value="https://api.openai.com/v1/chat/completions"><br>
+<input id="ak" type="password" placeholder="API key" autocomplete="off"><input id="ac" type="number" value="30" style="width:80px" title="max calls"><button id="add">Add</button></details>
+<div id="chat"></div>
+<footer><input id="tx" placeholder="Type… use @name or @all" autocomplete="off"><button id="send">Send</button></footer></div>
+<script>
+const $=s=>document.querySelector(s);
+const DEF={claude:'claude-sonnet-5-5',gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',openrouter:''};
+const URLS={openai:'https://api.openai.com/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'};
+let me,mode,ws,peer='',ais=[],remote=[],msgs=[],allow=true,MAX=6,editing=null;
+const ok=n=>/^[\w-]{1,16}$/.test(n)&&n.toLowerCase()!=='all';
+const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+const sys=t=>add({from:'',kind:'sys',text:t});
+function add(m){msgs.push(m);if(msgs.length>300)msgs.shift();const d=document.createElement('div');d.className='m '+m.kind;
+ if(m.from){const b=document.createElement('b');b.textContent=m.from+': ';d.append(b)}d.append(m.text);$('#chat').append(d);$('#chat').scrollTop=1e9}
+function chips(){const c=$('#chips');c.replaceChildren();
+ const mk=(a,mine)=>{const d=document.createElement('div');d.className='chip';
+  if(a.sleeping){const t=document.createElement('div');t.className='tag';t.textContent=a.name+' is sleeping';if(mine)t.onclick=()=>{a.sleeping=false;a.calls=0;chips();share()};d.append(t)}
+  d.append('@'+a.name+(mine?' · '+a.provider+' · '+a.calls+'/'+a.cap:' · '+peer)+(a.busy?' …':''));
+  if(mine){const e=document.createElement('button'),x=document.createElement('button');e.textContent='✎';x.textContent='✕';e.onclick=()=>edit(a);x.onclick=()=>{ais=ais.filter(y=>y!==a);chips();share()};d.append(' ',e,x)}c.append(d)};
+ ais.forEach(a=>mk(a,1));remote.forEach(a=>mk(a,0))}
+const share=()=>peer&&tx({t:'ais',ais:ais.map(a=>({name:a.name,sleeping:!!a.sleeping}))});
+function sleep(a){if(a.sleeping)return;a.sleeping=true;sys(a.name+' is sleeping');chips();share()}
+function post(text){if(mode==='room'&&!peer)return sys('Waiting for your friend to join.');
+ const m={from:me,kind:'human',text,mine:1};add(m);if(mode==='room')tx({t:'msg',text,kind:'human'});route(m)}
+function route(m){const n=[...m.text.matchAll(/@([\w-]+)/g)].map(x=>x[1].toLowerCase());if(!n.length)return;const all=n.includes('all');
+ ais.forEach(a=>{if(all||n.includes(a.name.toLowerCase())){if(!m.mine&&!allow)return sys(a.name+"'s owner hasn't allowed others to use it.");run(a)}})}
+const E=(r,j)=>({status:r.status,message:String((j&&j.error&&(j.error.message||JSON.stringify(j.error)))||r.statusText)});
+async function ask(a,sys,p){let r,j;
+ if(a.provider==='claude'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':a.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:a.model,max_tokens:1000,system:sys,messages:[{role:'user',content:p}]})});
+  j=await r.json();if(!r.ok)throw E(r,j);return j.content.filter(b=>b.type==='text').map(b=>b.text).join('\n')}
+ if(a.provider==='gemini'){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(a.model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':a.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:p}]}]})});
+  j=await r.json();if(!r.ok)throw E(r,j);return((j.candidates&&j.candidates[0].content.parts)||[]).map(x=>x.text||'').join('')}
+ r=await fetch(a.url,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+a.key},body:JSON.stringify({model:a.model,messages:[{role:'system',content:sys},{role:'user',content:p}]})});
+ j=await r.json();if(!r.ok)throw E(r,j);return j.choices[0].message.content}
+async function run(a){if(a.busy)return;if(a.sleeping)return sys(a.name+' is sleeping.');if(a.calls>=a.cap)return sleep(a);
+ a.busy=true;a.calls++;chips();
+ const t=msgs.filter(x=>x.kind!=='sys').slice(-20).map(x=>x.from+(x.kind==='ai'?' (AI)':'')+': '+x.text).join('\n');
+ try{const text=await ask(a,'You are '+a.name+', an AI in a shared room with people and their AIs. Answer only what is asked of you, concisely.','Room transcript:\n'+t+'\n\nReply as '+a.name+' to the latest message that mentions you.');
+  const m={from:a.name,kind:'ai',text:text||'(empty reply)',mine:1};add(m);if(mode==='room')tx({t:'msg',text:m.text,kind:'ai',ai:a.name})}
+ catch(e){const s=e.status,msg=String(e.message||e);if(s===429||s===402||/quota|credit|limit|billing|exhaust/i.test(msg))sleep(a);else sys(a.name+' error: '+msg.slice(0,200))}
+ a.busy=false;chips()}
+$('#ap').onchange=()=>{const p=$('#ap').value;$('#am').value=DEF[p];if(URLS[p])$('#au').value=URLS[p]};$('#am').value=DEF.claude;
+function edit(a){editing=a;$('#an').value=a.name;$('#ap').value=a.provider;$('#am').value=a.model;$('#au').value=a.url;$('#ac').value=a.cap;$('#ak').value='';$('#ak').placeholder='blank = keep current key';$('#add').textContent='Save';document.querySelector('details').open=true}
+$('#load').onclick=async()=>{const p=$('#ap').value,k=$('#ak').value.trim()||(editing&&editing.key)||'';let u,h={};
+ if(p==='openrouter')u='https://openrouter.ai/api/v1/models';
+ else if(!k)return alert('Paste your key first (it is only used to list models).');
+ else if(p==='claude'){u='https://api.anthropic.com/v1/models?limit=100';h={'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}}
+ else if(p==='gemini'){u='https://generativelanguage.googleapis.com/v1beta/models?pageSize=200';h={'x-goog-api-key':k}}
+ else{u=$('#au').value.replace(/\/chat\/completions\/?$/,'/models');h={authorization:'Bearer '+k}}
+ try{const r=await fetch(u,{headers:h}),j=await r.json();if(!r.ok)throw E(r,j);
+  let it=j.data||j.models||[];if(p==='gemini')it=it.filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent'));
+  let ids=it.map(x=>String(x.id||x.name||'').replace(/^models\//,'')).filter(Boolean);
+  if(p==='openrouter'&&$('#fo').checked)ids=ids.filter(i=>i.endsWith(':free'));
+  $('#ml').replaceChildren(...ids.map(i=>{const o=document.createElement('option');o.value=i;return o}));
+  alert(ids.length+' models loaded. Tap the model box and pick one.')}catch(e){alert('Could not load models: '+String(e.message||e).slice(0,150))}};
+$('#add').onclick=()=>{const n=$('#an').value.trim(),k=$('#ak').value.trim(),m=$('#am').value.trim();
+ if(!ok(n))return alert('Name: letters, numbers, - or _ (max 16), not "all"');
+ if([...ais.filter(a=>a!==editing),...remote].some(a=>a.name.toLowerCase()===n.toLowerCase()))return alert('Name taken');
+ if(!m)return alert('Pick a model (tap Load models)');
+ const f={name:n,provider:$('#ap').value,model:m,url:$('#au').value.trim(),cap:+$('#ac').value||30};
+ if(editing){Object.assign(editing,f);if(k)editing.key=k;editing.sleeping=false;editing=null;$('#add').textContent='Add'}
+ else{if(ais.length>=MAX)return alert('AI limit reached ('+MAX+')');if(!k)return alert('Paste your API key');ais.push({...f,key:k,calls:0})}
+ $('#ak').value='';$('#an').value='';$('#ak').placeholder='API key';chips();share()};
+$('#allow').onchange=e=>allow=e.target.checked;
+const send=()=>{const v=$('#tx').value.trim();if(v){$('#tx').value='';post(v.slice(0,4000))}};
+$('#send').onclick=send;$('#tx').onkeydown=e=>{if(e.key==='Enter')send()};
+$('#wipe').onclick=()=>{try{ws&&ws.close()}catch(e){}location.href=location.pathname};
+const rid=new URLSearchParams(location.hash.slice(1)).get('r');
+if(rid){$('#join').hidden=false;history.replaceState(null,'',location.pathname)}
+function begin(m){me=$('#me').value.trim().slice(0,24);if(!me)return alert('Enter your name');mode=m;MAX=m==='solo'?6:1;$('#start').hidden=true;$('#app').hidden=false}
+$('#solo').onclick=()=>{begin('solo');$('#st').textContent='Solo room';sys('Solo room: add your AIs, then @name them or @all.')};
+$('#create').onclick=()=>{begin('room');conn(()=>tx({t:'create',name:me}))};
+$('#join').onclick=()=>{begin('room');conn(()=>tx({t:'join',name:me,room:rid}))};
+$('#yes').onclick=()=>{tx({t:'approve'})};$('#no').onclick=()=>{tx({t:'deny'});$('#req').hidden=true};
+function conn(open){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=open;
+ ws.onclose=()=>{$('#st').textContent='Disconnected';peer=''};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)}}
+function on(m){const t=m.t;
+ if(t==='created'){$('#link').hidden=false;$('#link').value=location.origin+'/#r='+m.room;$('#st').textContent='Share the link. Waiting for a friend…'}
+ else if(t==='pending')$('#st').textContent='Waiting for the host to approve you…';
+ else if(t==='request'){$('#req').hidden=false;$('#rn').textContent=m.name+' wants to join'}
+ else if(t==='joined'){peer=m.peer;$('#req').hidden=true;$('#link').hidden=true;$('#st').textContent='In room with '+peer;sys(peer+' joined.');share()}
+ else if(t==='msg'){const x={from:m.from,kind:m.kind==='ai'?'ai':'human',text:m.text};add(x);if(x.kind==='human')route(x)}
+ else if(t==='ais'){remote=m.ais.map(a=>({name:a.name,sleeping:a.sleeping}));chips()}
+ else if(t==='left'||t==='ended'){sys(t==='ended'?'Host ended the room.':peer+' left.');peer='';remote=[];chips();$('#st').textContent='Room closed'}
+ else if(t==='denied')$('#st').textContent='Join denied.';
+ else if(t==='error')sys(m.m)}
+</script></body></html>
