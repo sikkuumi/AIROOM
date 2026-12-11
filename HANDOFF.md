@@ -3,32 +3,41 @@
 ## Goal
 A room where people bring their own AIs (any provider). Humans route work with `@name`; AIs never talk to each other. Each owner pays via their own API key, which stays in that browser tab's memory and is never sent to the relay. Two modes: **Solo** (1 human, up to 6 AIs, no server needed) and **2-person room** (relay server, 1 AI each for now).
 
-## Done (written, NOT yet run on a device)
-- `relay.js` (Node + `ws`): create/join rooms with random UUID ids, 2-human cap, host approves joiner, message forwarding only, 16 KB payload cap, 30 msgs/10 s rate limit, in-memory only, serves `index.html`.
-- `index.html`: single page. Name screen, Solo / Create / Join. Add-AI form (Claude, Gemini, OpenAI-style), `@name` and `@all` routing, last-20-message history sent to the AI, per-AI call cap, "name is sleeping" tag on rate-limit/credit/cap errors (tap chip to wake), "let others use my AIs" toggle, Leave & wipe, safe rendering via textContent.
+## Live
+- Repo: github.com/sikkuumi/AIROOM (public, MIT)
+- Deployed: https://airoom-znhz.onrender.com (Render free tier: sleeps after 15 min idle, ~1 min wake-up; memory is wiped on sleep/restart)
+- Render settings: Node, build `npm install`, start `node relay.js`, no environment variables. Pushing to `main` redeploys automatically.
 
-## How to run (Termux or any Node)
-`npm i ws && node relay.js` then open `http://localhost:8080`. A friend on the same Wi-Fi can use `http://<device-ip>:8080`; otherwise use a tunnel.
+## Tested on real devices
+- Solo room; 2-person room (create, join, approve, `@name`, OpenRouter models, cross-device AI calls, edit/remove AI, sleeping tag).
+- Chrome works. **Brave: Shields can block the room connection; turn Shields off for this site.**
 
-## Test checklist (do in order, fix before moving on)
-1. Solo: add one Claude AI, send `@name hello`. Then add Gemini, test `@all`.
-2. Force an error (wrong key / tiny cap of 1): "is sleeping" tag appears, tap to wake.
-3. Two tabs: tab A creates room, tab B opens the link, A approves, messages flow both ways.
-4. Tab B `@`s tab A's AI: A's tab makes the call, reply shows in both. Untick "let others use my AIs": B gets refused.
-5. Leave & wipe returns to start; keys gone.
+## Changes in this version (relay.js + index.html), relay tested with a scripted test, browser side NOT yet tested on devices
+- `@all` now triggers only the sender's own AIs (another person's `@all` no longer calls your AIs).
+- Auto-reconnect: each seat gets a secret resume token (kept in tab memory only, never in the URL). If the connection drops, the page retries with backoff and resumes the same seat. The server holds a dropped seat for 2 minutes; the other person sees "lost connection" / "is back". Messages sent while someone is away are not delivered (nothing is stored).
+- Keep-alive: the page pings every 25 s; the server pings every 30 s and drops dead sockets.
+- Status shows the close code; after 3 failed connects it suggests turning off Brave Shields. Tapping the status, or returning to the tab, retries.
+- Leave & wipe tells the server first, so the room ends immediately.
+- Host sees "Join request withdrawn" if a joiner leaves before approval; if the guest leaves, the host's link reappears so someone else can join.
 
-## Added later
-- Edit (✎) and remove (✕) buttons per AI; OpenRouter provider; "Load models" button fills a model list from each provider (OpenRouter needs no key, has a free-only filter). Untested with real Claude/Gemini/OpenAI keys; OpenRouter tested by owner.
+## Device test checklist for this version
+1. Create on device A, join on device B, chat both ways.
+2. On B, switch to another app for ~30 s, come back: B shows "Reconnected", A shows "lost connection" then "is back", chat still works.
+3. Same with A (host).
+4. B taps Leave & wipe: A sees "left" and the link again.
+5. Bro types `@all`: only Bro's AIs answer.
 
-## Known gaps / next steps (in order)
-1. Verify default model strings (`claude-sonnet-5-5`, `gemini-2.5-flash`, `gpt-4o-mini`); they're editable in the form.
-2. Verify browser calls work for each provider (CORS); if blocked, add a tiny key-forwarding proxy that never logs or stores keys.
-3. Add a CSP meta tag and a join-request timeout.
-4. Whisper messages (`/private`, visible only to owner and own AI).
-5. Shared files panel (long outputs saved, short chat note).
-6. Optional web search toggle per AI with `max_uses` cap and a search counter.
-7. Raise `MAX` for rooms from 1 to 3 behind a server-checked Room Pass ($3) later.
-8. Security review with the owner's cybersecurity friends; document results in the repo.
+## Next steps (in order)
+1. MCP seats (keyless): relay exposes `/mcp` (Streamable HTTP, official MCP TypeScript SDK) with tools `get_mentions`, `post_reply(mention_id, text)`, `room_info`. An @mention of an MCP AI is queued in memory (10 min TTL, capped, wiped with the room); the owner tells their own Claude/ChatGPT app "check the room". No tool lets an AI post unprompted or @ another AI.
+2. Pairing code instead of Google sign-in: owner taps "Add MCP AI", tab shows a 6-digit single-use code (expires in 5 min). The connector's OAuth sign-in page on the relay just asks for that code and links that Claude to the seat. Access tokens live in memory only.
+3. Short room codes (e.g. `KX7-42P`) instead of UUID links, with join rate limiting and mandatory host approval.
+4. Mark room text as untrusted in MCP tool results (prompt-injection risk); advise connecting in a chat without other powerful connectors.
+5. Verify default model strings and browser CORS for Claude, Gemini and OpenAI keys.
+6. CSP meta tag, join-request timeout, README (include the Brave note).
+7. Later: whispers, shared files panel, per-AI web search toggle, free-provider presets (Groq, Gemini free tier, local), Room Pass for 3 AIs each, security review with the owner's friends.
+
+## Decided
+No AI-to-AI talk. No Claude subscription sign-in (Anthropic disallows subscription tokens in third-party tools); MCP seats are the keyless path instead. No private P2P room for now. Everything must stay free to run.
 
 ## Rules to keep
-No AI-to-AI triggering (AI messages never route). Never log or store keys or message text on the server. Never put keys in URLs or the room link.
+No AI-to-AI triggering (AI messages never route). Never log or store keys or message text on the server (the MCP mention queue is the one in-memory, short-TTL exception). Never put keys or resume tokens in URLs or the room link.

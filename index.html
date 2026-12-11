@@ -31,6 +31,7 @@ const $=s=>document.querySelector(s);
 const DEF={claude:'claude-sonnet-5-5',gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',openrouter:''};
 const URLS={openai:'https://api.openai.com/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'};
 let me,mode,ws,peer='',ais=[],remote=[],msgs=[],allow=true,MAX=6,editing=null;
+let room='',tok='',first=null,host=false,over=false,tries=0,fails=0,rt=0,pt=0;
 const ok=n=>/^[\w-]{1,16}$/.test(n)&&n.toLowerCase()!=='all';
 const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 const sys=t=>add({from:'',kind:'sys',text:t});
@@ -44,9 +45,10 @@ function chips(){const c=$('#chips');c.replaceChildren();
  ais.forEach(a=>mk(a,1));remote.forEach(a=>mk(a,0))}
 const share=()=>peer&&tx({t:'ais',ais:ais.map(a=>({name:a.name,sleeping:!!a.sleeping}))});
 function sleep(a){if(a.sleeping)return;a.sleeping=true;sys(a.name+' is sleeping');chips();share()}
-function post(text){if(mode==='room'&&!peer)return sys('Waiting for your friend to join.');
+function post(text){if(mode==='room'&&(!ws||ws.readyState!==1))return sys('Not connected right now. Wait for it to reconnect, then resend.');
+ if(mode==='room'&&!peer)return sys('Waiting for your friend to join.');
  const m={from:me,kind:'human',text,mine:1};add(m);if(mode==='room')tx({t:'msg',text,kind:'human'});route(m)}
-function route(m){const n=[...m.text.matchAll(/@([\w-]+)/g)].map(x=>x[1].toLowerCase());if(!n.length)return;const all=n.includes('all');
+function route(m){const n=[...m.text.matchAll(/@([\w-]+)/g)].map(x=>x[1].toLowerCase());if(!n.length)return;const all=m.mine&&n.includes('all');
  ais.forEach(a=>{if(all||n.includes(a.name.toLowerCase())){if(!m.mine&&!allow)return sys(a.name+"'s owner hasn't allowed others to use it.");run(a)}})}
 const E=(r,j)=>({status:r.status,message:String((j&&j.error&&(j.error.message||JSON.stringify(j.error)))||r.statusText)});
 async function ask(a,sys,p){let r,j;
@@ -88,24 +90,40 @@ $('#add').onclick=()=>{const n=$('#an').value.trim(),k=$('#ak').value.trim(),m=$
 $('#allow').onchange=e=>allow=e.target.checked;
 const send=()=>{const v=$('#tx').value.trim();if(v){$('#tx').value='';post(v.slice(0,4000))}};
 $('#send').onclick=send;$('#tx').onkeydown=e=>{if(e.key==='Enter')send()};
-$('#wipe').onclick=()=>{try{ws&&ws.close()}catch(e){}location.href=location.pathname};
+$('#wipe').onclick=()=>{over=true;tx({t:'leave'});try{ws&&ws.close()}catch(e){}location.href=location.pathname};
 const rid=new URLSearchParams(location.hash.slice(1)).get('r');
 if(rid){$('#join').hidden=false;history.replaceState(null,'',location.pathname)}
 function begin(m){me=$('#me').value.trim().slice(0,24);if(!me)return alert('Enter your name');mode=m;MAX=m==='solo'?6:1;$('#start').hidden=true;$('#app').hidden=false}
 $('#solo').onclick=()=>{begin('solo');$('#st').textContent='Solo room';sys('Solo room: add your AIs, then @name them or @all.')};
-$('#create').onclick=()=>{begin('room');conn(()=>tx({t:'create',name:me}))};
-$('#join').onclick=()=>{begin('room');conn(()=>tx({t:'join',name:me,room:rid}))};
+$('#create').onclick=()=>{begin('room');host=true;conn(()=>tx({t:'create',name:me}))};
+$('#join').onclick=()=>{begin('room');room=rid;conn(()=>tx({t:'join',name:me,room:rid}))};
 $('#yes').onclick=()=>{tx({t:'approve'})};$('#no').onclick=()=>{tx({t:'deny'});$('#req').hidden=true};
-function conn(open){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=open;
- ws.onclose=()=>{$('#st').textContent='Disconnected';peer=''};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)}}
+// Connect; on drop, retry with backoff and resume the same seat with its token.
+function conn(f){if(f)first=f;clearTimeout(rt);let opened=false;
+ const w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+ w.onopen=()=>{opened=true;tries=0;fails=0;clearInterval(pt);pt=setInterval(()=>tx({t:'ping'}),25000);
+  if(tok)tx({t:'resume',room,tok});else if(first)first()};
+ w.onclose=e=>{if(w!==ws)return;clearInterval(pt);if(!opened)fails++;if(over)return;
+  const hint=fails>=3?' On Brave? Turn off Shields for this site.':'';
+  if(tries>=8){$('#st').textContent='Cannot connect (code '+e.code+').'+hint+' Tap here to retry.';return}
+  $('#st').textContent='Reconnecting… (code '+e.code+')'+hint;
+  rt=setTimeout(()=>conn(),Math.min(1000*2**tries++,15000))};
+ w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)}}
+const retry=()=>{if(mode==='room'&&!over&&ws&&ws.readyState>1){tries=0;conn()}};
+$('#st').onclick=retry;document.addEventListener('visibilitychange',()=>{if(!document.hidden)retry()});
 function on(m){const t=m.t;
- if(t==='created'){$('#link').hidden=false;$('#link').value=location.origin+'/#r='+m.room;$('#st').textContent='Share the link. Waiting for a friend…'}
+ if(t==='created'){room=m.room;tok=m.tok;$('#link').hidden=false;$('#link').value=location.origin+'/#r='+m.room;$('#st').textContent='Share the link. Waiting for a friend…'}
  else if(t==='pending')$('#st').textContent='Waiting for the host to approve you…';
  else if(t==='request'){$('#req').hidden=false;$('#rn').textContent=m.name+' wants to join'}
- else if(t==='joined'){peer=m.peer;$('#req').hidden=true;$('#link').hidden=true;$('#st').textContent='In room with '+peer;sys(peer+' joined.');share()}
+ else if(t==='joined'){if(m.tok)tok=m.tok;peer=m.peer;$('#req').hidden=true;$('#link').hidden=true;$('#st').textContent='In room with '+peer;sys(peer+' joined.');share()}
  else if(t==='msg'){const x={from:m.from,kind:m.kind==='ai'?'ai':'human',text:m.text};add(x);if(x.kind==='human')route(x)}
  else if(t==='ais'){remote=m.ais.map(a=>({name:a.name,sleeping:a.sleeping}));chips()}
- else if(t==='left'||t==='ended'){sys(t==='ended'?'Host ended the room.':peer+' left.');peer='';remote=[];chips();$('#st').textContent='Room closed'}
- else if(t==='denied')$('#st').textContent='Join denied.';
+ else if(t==='resumed'){peer=m.peer||'';$('#st').textContent=peer?'In room with '+peer:'Share the link. Waiting for a friend…';if(!peer&&host)$('#link').hidden=false;sys('Reconnected.');share()}
+ else if(t==='away')sys(m.name+' lost connection. Waiting for them to come back…');
+ else if(t==='back'){sys(m.name+' is back.');share()}
+ else if(t==='cancel'){$('#req').hidden=true;sys('Join request withdrawn.')}
+ else if(t==='left'){sys((peer||'Your friend')+' left.');peer='';remote=[];chips();$('#link').hidden=false;$('#st').textContent='Friend left. Share the link to invite someone.'}
+ else if(t==='ended'||t==='gone'){over=true;sys(t==='ended'?'Host ended the room.':'Room closed (it timed out or the server restarted).');peer='';remote=[];chips();$('#st').textContent='Room closed'}
+ else if(t==='denied'){over=true;$('#st').textContent='Join denied.'}
  else if(t==='error')sys(m.m)}
 </script></body></html>

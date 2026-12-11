@@ -3,6 +3,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 8080;
+const GRACE = 120000; // a dropped seat is held this long so its owner can reconnect
 
 const srv = http.createServer((q, r) => {
   if (q.url === '/' || q.url.startsWith('/?') || q.url === '/index.html') {
@@ -15,27 +16,50 @@ const srv = http.createServer((q, r) => {
 });
 
 const wss = new WebSocketServer({ server: srv, maxPayload: 16384 });
-const rooms = new Map(); // id -> {host, guest, pending}
+const rooms = new Map(); // id -> {host, guest, pending, hTok, gTok, t:{host, guest}}
 const send = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
+const other = role => role === 'host' ? 'guest' : 'host';
+const newTok = () => crypto.randomBytes(16).toString('hex');
+const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length &&
+  crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const peerOf = w => {
   const R = rooms.get(w.room);
-  return R ? (w.role === 'host' ? R.guest : w.role === 'guest' ? R.host : null) : null;
+  return R && (w.role === 'host' || w.role === 'guest') ? R[other(w.role)] : null;
 };
 
+// Seat is gone for good: host leaving ends the room, guest leaving frees the seat.
+function finish(id, role) {
+  const R = rooms.get(id); if (!R) return;
+  clearTimeout(R.t[role]); R.t[role] = 0;
+  if (role === 'host') {
+    clearTimeout(R.t.guest);
+    send(R.guest, { t: 'ended' });
+    if (R.pending) R.pending.close();
+    rooms.delete(id);
+  } else {
+    R.guest = null; R.gTok = null;
+    send(R.host, { t: 'left' });
+  }
+}
+
 wss.on('connection', ws => {
-  ws.hits = [];
+  ws.hits = []; ws.alive = true;
+  ws.on('pong', () => { ws.alive = true; });
+
   ws.on('message', raw => {
     const now = Date.now();
     ws.hits = ws.hits.filter(t => now - t < 10000);
     if (ws.hits.push(now) > 30) return send(ws, { t: 'error', m: 'Slow down.' });
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (m.t === 'ping') return; // keep-alive only
+    if (m.t === 'leave') { ws.left = true; return ws.close(); }
     const R = rooms.get(ws.room);
 
     if (m.t === 'create' && !ws.room) {
-      const id = crypto.randomUUID();
-      rooms.set(id, { host: ws, guest: null, pending: null });
+      const id = crypto.randomUUID(), k = newTok();
+      rooms.set(id, { host: ws, guest: null, pending: null, hTok: k, gTok: null, t: {} });
       ws.room = id; ws.role = 'host'; ws.name = String(m.name || 'host').slice(0, 24);
-      send(ws, { t: 'created', room: id });
+      send(ws, { t: 'created', room: id, tok: k });
     } else if (m.t === 'join' && !ws.room) {
       const J = rooms.get(String(m.room));
       if (!J || J.guest || J.pending) return send(ws, { t: 'error', m: 'Room unavailable.' });
@@ -43,13 +67,25 @@ wss.on('connection', ws => {
       J.pending = ws;
       send(ws, { t: 'pending' });
       send(J.host, { t: 'request', name: ws.name });
-    } else if (R && ws.role === 'host' && m.t === 'approve' && R.pending) {
-      R.guest = R.pending; R.pending = null; R.guest.role = 'guest';
-      send(R.guest, { t: 'joined', peer: ws.name });
+    } else if (m.t === 'resume' && !ws.room) {
+      const id = String(m.room), J = rooms.get(id);
+      const role = J ? (same(m.tok, J.hTok) ? 'host' : same(m.tok, J.gTok) ? 'guest' : null) : null;
+      if (!role) return send(ws, { t: 'gone' });
+      const old = J[role];
+      clearTimeout(J.t[role]); J.t[role] = 0;
+      ws.room = id; ws.role = role; ws.name = old ? old.name : role;
+      J[role] = ws; // set first, so the old socket's close handler ignores it
+      if (old && old !== ws) { try { old.terminate(); } catch {} }
+      const o = J[other(role)];
+      send(ws, { t: 'resumed', peer: o ? o.name : '' });
+      send(o, { t: 'back', name: ws.name });
+    } else if (R && ws.role === 'host' && R.host === ws && m.t === 'approve' && R.pending) {
+      R.guest = R.pending; R.pending = null; R.guest.role = 'guest'; R.gTok = newTok();
+      send(R.guest, { t: 'joined', peer: ws.name, tok: R.gTok });
       send(ws, { t: 'joined', peer: R.guest.name });
-    } else if (R && ws.role === 'host' && m.t === 'deny' && R.pending) {
-      send(R.pending, { t: 'denied' }); R.pending.close(); R.pending = null;
-    } else if (R && (ws.role === 'host' || ws.role === 'guest')) {
+    } else if (R && ws.role === 'host' && R.host === ws && m.t === 'deny' && R.pending) {
+      const p = R.pending; R.pending = null; send(p, { t: 'denied' }); p.close();
+    } else if (R && (ws.role === 'host' || ws.role === 'guest') && R[ws.role] === ws) {
       const o = peerOf(ws); if (!o) return;
       if (m.t === 'msg') {
         const ai = m.kind === 'ai';
@@ -62,10 +98,22 @@ wss.on('connection', ws => {
 
   ws.on('close', () => {
     const R = rooms.get(ws.room); if (!R) return;
-    if (ws.role === 'host') { send(R.guest, { t: 'ended' }); if (R.pending) R.pending.close(); rooms.delete(ws.room); }
-    else if (ws.role === 'guest') { R.guest = null; send(R.host, { t: 'left' }); }
-    else if (ws.role === 'pending') { R.pending = null; send(R.host, { t: 'left' }); }
+    if (ws.role === 'pending') {
+      if (R.pending === ws) { R.pending = null; send(R.host, { t: 'cancel' }); }
+      return;
+    }
+    const role = ws.role, id = ws.room;
+    if ((role !== 'host' && role !== 'guest') || R[role] !== ws) return; // replaced by a resumed socket
+    if (ws.left) return finish(id, role);
+    send(R[other(role)], { t: 'away', name: ws.name });
+    R.t[role] = setTimeout(() => { const X = rooms.get(id); if (X && X[role] === ws) finish(id, role); }, GRACE);
   });
 });
+
+// Server-side heartbeat: drop sockets that stopped answering, so the grace timer starts.
+const hb = setInterval(() => {
+  wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; try { w.ping(); } catch {} });
+}, 30000);
+wss.on('close', () => clearInterval(hb));
 
 srv.listen(PORT, () => console.log('AI Room on http://localhost:' + PORT));
