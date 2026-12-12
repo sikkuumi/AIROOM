@@ -27,6 +27,16 @@ A room where people bring their own AIs (any provider). Humans route work with `
 4. B taps Leave & wipe: A sees "left" and the link again.
 5. Bro types `@all`: only Bro's AIs answer.
 
+## PLAN CHANGE (latest): solo, local, portfolio project
+Owner dropped MCP seats, pairing codes, short room codes, https-first and any business goal (MCP is pull-based, needs a public https address, and local MCP needs a desktop app). New goal: a finished solo room, run on localhost (`python3 -m http.server` or `node relay.js`) or static GitHub Pages, that helps build lowtri/Meshgen (Rust low-poly 3D generator): 2 Claude AIs (coding, reasoning) + Gemini (layouts, images). Claude subscriptions can't be used by login, so Claude seats need API keys or the Manual (paste) provider.
+Done in this version: per-AI role/instructions; Manual (paste, no key) provider; Project files panel (upload/paste, tick to send, download); "Save code N as file" on AI replies. Syntax-checked only, not run on a device.
+Also done: tap a chip to insert @name; "Team roles" panel (assign/edit all roles in one place, with presets Coder/Reasoner/Designer/Reviewer); every AI is told the team roster (it can't call teammates, only suggest an @).
+Next: 1) image attach (reference images to Claude/Gemini), 2) Gemini image generation + SVG/HTML layout preview (check current Gemini docs for model names), 3) GLB viewer with triangle counter (Three.js from cdnjs), 4) save/restore setup on device with passphrase (WebCrypto), 5) README with screenshots + Brave note, CSP, room cap.
+
+## UI redesign (latest, syntax- and id-checked only, not run on a device)
+Dark black/purple theme (#792cf0). Chat bubbles: my messages and my AIs on the right, friend and friend's AIs on the left (solo: me right, AIs left). `@all` chip; message bar with attach (text/code files), mic (browser voice typing) and send; ⚙ opens Setup (Add AI, Team roles); round translucent ☰ button opens a Folders & files card. Code blocks in AI replies auto-save (unticked) to a folder named after the AI; files can be added as `folder/name.ext`. Not built: image attach, GLB viewer, runner/terminal, failover, pipelines, encrypted save (see FULL_BUILD_SPEC.md). MCP stays dropped.
+
+## Old plan (dropped, kept for reference)
 ## Next steps (in order)
 1. MCP seats (keyless): relay exposes `/mcp` (Streamable HTTP, official MCP TypeScript SDK) with tools `get_mentions`, `post_reply(mention_id, text)`, `room_info`. An @mention of an MCP AI is queued in memory (10 min TTL, capped, wiped with the room); the owner tells their own Claude/ChatGPT app "check the room". No tool lets an AI post unprompted or @ another AI.
 2. Pairing code instead of Google sign-in: owner taps "Add MCP AI", tab shows a 6-digit single-use code (expires in 5 min). The connector's OAuth sign-in page on the relay just asks for that code and links that Claude to the seat. Access tokens live in memory only.

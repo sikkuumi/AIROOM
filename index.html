@@ -1,48 +1,124 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI Room</title>
+<meta name="theme-color" content="#0a0710"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI Room</title>
 <style>
-:root{color-scheme:light dark;--b:#8885;--a:#4a7cff}*{box-sizing:border-box}
-body{margin:0;font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
-#start,header,details,footer{padding:8px 10px}#app{display:flex;flex-direction:column;flex:1;min-height:0}
-#chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 10px}.chip{border:1px solid var(--b);border-radius:10px;padding:4px 8px;font-size:13px}
-.tag{font-size:11px;color:#d60;font-weight:600}#chat{flex:1;overflow:auto;padding:10px}
-.m{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.m b{color:var(--a)}.ai b{color:#2a9d5c}.sys{opacity:.6;font-style:italic}
-input,select,button{font:inherit;padding:8px;margin:2px 0;max-width:100%}footer{display:flex;gap:6px;border-top:1px solid var(--b);padding-bottom:max(8px,env(safe-area-inset-bottom))}
-footer input{flex:1}[hidden]{display:none!important}#link{width:100%}
+:root{color-scheme:dark;--bg:#09060f;--sf:#110c1c;--sf2:#181128;--bd:#261c3d;--ac:#792cf0;--ac2:#a67bff;--tx:#ece8f6;--mu:#8a80a6}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:#2c2147 transparent}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+#start{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:28px;width:min(92vw,400px);display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px #0008}
+h2{margin:0;font-size:24px;letter-spacing:-.01em}.mu{color:var(--mu);font-size:13px;margin:0}
+.lg{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#9a5cff,#5416c9)}.lg.s{width:24px;height:24px;border-radius:8px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-width:100%;transition:border-color .15s,background .15s}
+textarea{width:100%;resize:vertical}input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)}
+button{cursor:pointer}button:hover{border-color:#3a2b5f}button.pb{background:linear-gradient(135deg,var(--ac),#5b1fd0);border:0;font-weight:600}button.pb:hover{filter:brightness(1.1)}
+button.ic{background:transparent;border:0;padding:8px;color:var(--mu);display:inline-flex;align-items:center;border-radius:10px}button.ic:hover{color:var(--tx);background:#ffffff10}
+header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--bd);background:#0c0815}
+.br{display:flex;align-items:center;gap:8px;font-size:15px}
+#st{flex:1;min-width:120px;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac2);margin-right:8px}
+#link,#req{width:100%}#req{display:flex;gap:8px;align-items:center;font-size:13px}
+.circ{width:40px;height:40px;border-radius:50%;background:#792cf033;border:1px solid #a67bff55;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}.circ i{display:block;width:16px;height:2px;background:var(--tx);border-radius:2px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px}
+.chip{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 5px;font-size:13px;cursor:pointer}.chip:hover{border-color:#3a2b5f}
+.chip button{padding:3px;border-radius:8px}.chip.all{border-color:#792cf066;color:var(--ac2);padding:6px 12px}
+.tag{flex-basis:100%;font-size:11px;font-weight:600;color:#ffb347;background:#ffb34714;border-radius:999px;padding:1px 8px;text-align:center}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex:none;align-self:flex-end}.av.ai{border-radius:9px}.av.sm{width:22px;height:22px;font-size:11px;align-self:center}
+.lb{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}.rw{display:flex;gap:10px;align-items:center}
+#set,#man{margin:0 14px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;max-height:48dvh;overflow:auto}#man{display:flex;flex-direction:column;gap:8px}
+#set summary{cursor:pointer;font-weight:600;padding:4px 0}#set details+details{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px}
+#set input:not([type]),#set input[type=password],#set select{width:100%}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:8px}.row.me{justify-content:flex-end}.row.them{justify-content:flex-start}.row.sys{justify-content:center}
+@media(prefers-reduced-motion:no-preference){.row{animation:in .2s ease}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
+.b{max-width:min(86%,680px);padding:10px 14px;border-radius:18px;overflow-wrap:anywhere;min-width:0}
+.row.me .b{background:linear-gradient(135deg,#7a2df1,#5a1fd2);border-bottom-right-radius:6px}
+.row.them .b{background:var(--sf);border:1px solid var(--bd);border-bottom-left-radius:6px}
+.row.me .b.ai{background:#2b1560;border:1px solid #792cf080}
+.nm{font-size:12px;font-weight:600;color:var(--ac2);margin-bottom:3px;display:flex;align-items:center;gap:6px}.row.me .nm{color:#d9c8ff}
+.tg{font-size:10px;font-weight:700;letter-spacing:.04em;background:#ffffff1c;border-radius:6px;padding:1px 5px}
+.tx{white-space:pre-wrap}.tx+.tx,.tx+.cb,.cb+.tx{margin-top:8px}
+.nt{margin-top:8px;font-size:12px;color:var(--mu)}
+.b.sys{background:transparent;color:var(--mu);font-size:12px;text-align:center;padding:2px 8px;max-width:92%}
+.cb{background:#07040c;border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-top:8px}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;background:#120c1f;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}.ch button{font-size:11px;padding:3px 9px;text-transform:none;letter-spacing:0}
+.cb pre{margin:0;padding:10px 12px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d9d2ee}
+footer{padding:8px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#0c0815;border-top:1px solid var(--bd)}
+.cmp{display:flex;align-items:center;gap:2px;background:var(--sf);border:1px solid var(--bd);border-radius:26px;padding:5px 6px;max-width:860px;margin:0 auto;transition:border-color .15s}.cmp:focus-within{border-color:var(--ac)}
+.cmp #tx{flex:1;min-width:0;background:transparent;border:0;padding:9px 6px;border-radius:0}
+.sb{width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ac),#5b1fd0);border:0;color:#fff}.sb:hover{filter:brightness(1.12)}#mic.on{color:#ff5c7a}
+#dr{position:absolute;top:60px;right:12px;bottom:72px;width:min(90vw,350px);z-index:6;background:#140c2290;border:1px solid #a67bff40;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 50px #000a}
+.dh{display:flex;align-items:center;gap:8px}.dh b{flex:1}
+.fd{display:flex;align-items:center;gap:6px;color:var(--ac2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}.fd .i{width:15px;height:15px}
+.fi{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 4px;border-radius:10px}.fi:hover{background:#ffffff0d}.fi span{flex:1;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;cursor:pointer;min-width:0}.fi .i{width:15px;height:15px;color:var(--mu)}.fi button.ic{padding:5px}.fi input{width:16px;height:16px;padding:0;accent-color:var(--ac)}
+pre.pv{background:#07040c;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;margin:2px 0 6px}
+[hidden]{display:none!important}
 </style></head><body>
-<div id="start"><h3>AI Room</h3><input id="me" placeholder="Your name" maxlength="24"><br>
-<button id="solo">Solo room</button> <button id="create">Create 2-person room</button> <button id="join" hidden>Join room</button>
-<p style="opacity:.7">Keys stay in this tab's memory only. Closing the tab erases them.</p></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h16"/><circle cx="9" cy="6" r="2"/><path d="M4 12h16"/><circle cx="15" cy="12" r="2"/><path d="M4 18h16"/><circle cx="8" cy="18" r="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol></defs></svg>
+<div id="start"><div class="card"><div class="lg"></div><h2>AI Room</h2><p class="mu">One room for all your AIs. Call each one with @name.</p><input id="me" placeholder="Your name" maxlength="24" autocomplete="off">
+<button id="solo" class="pb">Start solo room</button><button id="create">Create 2-person room</button><button id="join" class="pb" hidden>Join room</button>
+<p class="mu">Keys stay in this tab's memory only. Closing the tab erases them.</p></div></div>
 <div id="app" hidden>
-<header><span id="st"></span> <button id="wipe">Leave &amp; wipe</button>
-<label><input type="checkbox" id="allow" checked> let others use my AIs</label>
-<input id="link" readonly hidden>
-<div id="req" hidden><span id="rn"></span> <button id="yes">Approve</button> <button id="no">Deny</button></div></header>
+<header><div class="br"><div class="lg s"></div><b>AI Room</b></div><div id="st"></div><label class="mu" id="allowl"><input type="checkbox" id="allow" checked> Others can use my AIs</label>
+<button id="gear" class="ic" aria-label="Setup" title="Setup"><svg class="i"><use href="#i-set"/></svg></button><button id="wipe" class="ic" aria-label="Leave and wipe" title="Leave and wipe"><svg class="i"><use href="#i-out"/></svg></button>
+<button id="menu" class="circ" aria-label="Folders and files" title="Folders and files"><i></i><i></i><i></i></button>
+<input id="link" readonly hidden><div id="req" hidden><span id="rn"></span> <button id="yes" class="pb">Approve</button> <button id="no">Deny</button></div></header>
 <div id="chips"></div>
-<details><summary>Add my AI</summary>
-<input id="an" placeholder="AI name (e.g. claudeA)" maxlength="16">
-<select id="ap"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="openai">OpenAI-style</option><option value="openrouter">OpenRouter</option></select><br>
-<input id="am" placeholder="model (tap Load models)" list="ml"><datalist id="ml"></datalist> <button id="load">Load models</button> <label><input type="checkbox" id="fo"> free only</label><input id="au" placeholder="URL (OpenAI-style only)" value="https://api.openai.com/v1/chat/completions"><br>
-<input id="ak" type="password" placeholder="API key" autocomplete="off"><input id="ac" type="number" value="30" style="width:80px" title="max calls"><button id="add">Add</button></details>
+<div id="set" hidden>
+<details id="addd" open><summary>Add an AI</summary>
+<label class="lb" for="an">Name</label><input id="an" placeholder="e.g. claudeA" maxlength="16">
+<label class="lb" for="ap">Provider</label><select id="ap"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="openai">OpenAI-style</option><option value="openrouter">OpenRouter</option><option value="manual">Manual (paste, no key)</option></select>
+<label class="lb" for="am">Model</label><input id="am" placeholder="Tap Load models" list="ml"><datalist id="ml"></datalist>
+<div class="rw" style="margin-top:6px"><button id="load">Load models</button><label class="mu"><input type="checkbox" id="fo"> Free only</label></div>
+<label class="lb" for="au">Endpoint URL (OpenAI-style)</label><input id="au" value="https://api.openai.com/v1/chat/completions">
+<label class="lb" for="ar">Role and instructions</label><textarea id="ar" rows="2" placeholder="Optional, e.g. You are the Rust coder for lowtri"></textarea>
+<label class="lb" for="ak">API key</label><input id="ak" type="password" placeholder="Stays in this tab only" autocomplete="off">
+<label class="lb" for="ac">Call limit</label><div class="rw"><input id="ac" type="number" value="30" style="width:90px"><button id="add" class="pb">Add</button></div></details>
+<details id="trd"><summary>Team roles</summary><div id="tr"></div></details></div>
+<div id="man" hidden><b id="mn"></b><textarea id="mp" rows="4" readonly></textarea><div><button id="mcopy">Copy prompt</button></div><textarea id="mr" rows="4" placeholder="Paste the reply here"></textarea><div class="rw"><button id="mpost" class="pb">Post reply</button><button id="mcancel">Cancel</button></div></div>
 <div id="chat"></div>
-<footer><input id="tx" placeholder="Type… use @name or @all" autocomplete="off"><button id="send">Send</button></footer></div>
+<aside id="dr" hidden><div class="dh"><b>Folders and files</b><span id="fc" class="mu"></span><button id="dx" class="ic" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div><div id="fl"></div>
+<label class="lb" for="fn">Add a file</label><input id="fn" placeholder="folder/name.ext"><textarea id="ft" rows="3" placeholder="Paste file text"></textarea><button id="fa" class="pb">Add file</button></aside>
+<footer><div class="cmp"><button id="att" class="ic" aria-label="Add files" title="Add files"><svg class="i"><use href="#i-clip"/></svg></button><input type="file" id="fu" multiple hidden><input id="tx" placeholder="Message, or @name to call an AI" autocomplete="off"><button id="mic" class="ic" aria-label="Voice typing" title="Voice typing"><svg class="i"><use href="#i-mic"/></svg></button><button id="send" class="sb" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div></footer></div>
 <script>
 const $=s=>document.querySelector(s);
-const DEF={claude:'claude-sonnet-5-5',gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',openrouter:''};
+const DEF={claude:'claude-sonnet-5-5',gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',openrouter:'',manual:''};
 const URLS={openai:'https://api.openai.com/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'};
 let me,mode,ws,peer='',ais=[],remote=[],msgs=[],allow=true,MAX=6,editing=null;
 let room='',tok='',first=null,host=false,over=false,tries=0,fails=0,rt=0,pt=0;
 const ok=n=>/^[\w-]{1,16}$/.test(n)&&n.toLowerCase()!=='all';
 const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 const sys=t=>add({from:'',kind:'sys',text:t});
-function add(m){msgs.push(m);if(msgs.length>300)msgs.shift();const d=document.createElement('div');d.className='m '+m.kind;
- if(m.from){const b=document.createElement('b');b.textContent=m.from+': ';d.append(b)}d.append(m.text);$('#chat').append(d);$('#chat').scrollTop=1e9}
+const ins=n=>{const i=$('#tx');i.value+=(i.value&&!i.value.endsWith(' ')?' ':'')+'@'+n+' ';i.focus()};
+const X={rust:'rs',python:'py',javascript:'js',typescript:'ts',markdown:'md'};
+const NS='http://www.w3.org/2000/svg';
+const ico=n=>{const s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');s.setAttribute('class','i');u.setAttribute('href','#i-'+n);s.append(u);return s};
+const hue=s=>[...String(s||'?')].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+function avt(name,ai,sm){const a=document.createElement('div');a.className='av'+(ai?' ai':'')+(sm?' sm':'');a.textContent=String(name||'?').charAt(0).toUpperCase();a.style.background='hsl('+hue(name)+' 50% 36%)';return a}
+function body(b,text){const seg=t=>{t=t.replace(/^\n+|\n+$/g,'');if(!t)return;const d=document.createElement('div');d.className='tx';d.textContent=t;b.append(d)};let last=0;
+ for(const g of text.matchAll(/```(\w*)\n([\s\S]*?)```/g)){seg(text.slice(last,g.index));
+  const c=document.createElement('div'),h=document.createElement('div'),l=document.createElement('span'),k=document.createElement('button'),p=document.createElement('pre');
+  c.className='cb';h.className='ch';l.textContent=g[1]||'code';k.textContent='Copy';
+  k.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(g[2]).then(()=>{k.textContent='Copied';setTimeout(()=>{k.textContent='Copy'},1200)}).catch(()=>{})};
+  p.textContent=g[2].replace(/\n$/,'');h.append(l,k);c.append(h,p);b.append(c);last=g.index+g[0].length}
+ seg(text.slice(last))}
+function add(m){msgs.push(m);if(msgs.length>300)msgs.shift();
+ const ai=m.kind==='ai',side=m.kind==='sys'?'sys':m.kind==='human'?(m.mine?'me':'them'):(mode==='solo'?'them':(m.mine?'me':'them'));
+ const r=document.createElement('div'),b=document.createElement('div');r.className='row '+side;b.className='b '+m.kind;
+ if(m.kind!=='sys'){const n=document.createElement('div');n.className='nm';n.append(m.from||'');if(ai){const g=document.createElement('span');g.className='tg';g.textContent='AI';n.append(g)}b.append(n)}
+ if(ai)body(b,m.text);else{const t=document.createElement('div');t.className='tx';t.textContent=m.text;b.append(t)}
+ if(ai){const dir=String(m.from||'ai').replace(/[^\w-]/g,'')||'ai',ps=[];
+  for(const g of m.text.matchAll(/```(\w*)\n([\s\S]*?)```/g)){if(g[2].trim().length<20)continue;const n=files.filter(f=>f.name.startsWith(dir+'/')).length+1,p=dir+'/code'+n+'.'+(X[g[1]]||g[1]||'txt');addFile(p,g[2],false);ps.push(p)}
+  if(ps.length){const q=document.createElement('div');q.className='nt';q.textContent='Saved to '+ps.join(', ');b.append(q)}}
+ if(m.kind==='sys')r.append(b);else if(side==='me')r.append(b,avt(m.from,ai));else r.append(avt(m.from,ai),b);
+ $('#chat').append(r);$('#chat').scrollTop=1e9}
 function chips(){const c=$('#chips');c.replaceChildren();
  const mk=(a,mine)=>{const d=document.createElement('div');d.className='chip';
   if(a.sleeping){const t=document.createElement('div');t.className='tag';t.textContent=a.name+' is sleeping';if(mine)t.onclick=()=>{a.sleeping=false;a.calls=0;chips();share()};d.append(t)}
-  d.append('@'+a.name+(mine?' · '+a.provider+' · '+a.calls+'/'+a.cap:' · '+peer)+(a.busy?' …':''));
-  if(mine){const e=document.createElement('button'),x=document.createElement('button');e.textContent='✎';x.textContent='✕';e.onclick=()=>edit(a);x.onclick=()=>{ais=ais.filter(y=>y!==a);chips();share()};d.append(' ',e,x)}c.append(d)};
- ais.forEach(a=>mk(a,1));remote.forEach(a=>mk(a,0))}
+  d.append(avt(a.name,1,1),'@'+a.name+(mine?' · '+a.provider+' · '+a.calls+'/'+a.cap:' · '+peer)+(a.busy?' …':''));
+  if(mine){const e=document.createElement('button'),x=document.createElement('button');e.append(ico('edit'));x.append(ico('x'));e.title='Edit';x.title='Remove';e.onclick=()=>edit(a);x.onclick=()=>{ais=ais.filter(y=>y!==a);chips();share()};d.append(' ',e,x)}d.onclick=ev=>{if(ev.target.closest('button')||ev.target.closest('.tag'))return;ins(a.name)};c.append(d)};
+ if(ais.length){const d=document.createElement('div');d.className='chip all';d.textContent='@all';d.onclick=()=>ins('all');c.append(d)}
+ ais.forEach(a=>mk(a,1));remote.forEach(a=>mk(a,0));drawRoles()}
 const share=()=>peer&&tx({t:'ais',ais:ais.map(a=>({name:a.name,sleeping:!!a.sleeping}))});
 function sleep(a){if(a.sleeping)return;a.sleeping=true;sys(a.name+' is sleeping');chips();share()}
 function post(text){if(mode==='room'&&(!ws||ws.readyState!==1))return sys('Not connected right now. Wait for it to reconnect, then resend.');
@@ -51,7 +127,7 @@ function post(text){if(mode==='room'&&(!ws||ws.readyState!==1))return sys('Not c
 function route(m){const n=[...m.text.matchAll(/@([\w-]+)/g)].map(x=>x[1].toLowerCase());if(!n.length)return;const all=m.mine&&n.includes('all');
  ais.forEach(a=>{if(all||n.includes(a.name.toLowerCase())){if(!m.mine&&!allow)return sys(a.name+"'s owner hasn't allowed others to use it.");run(a)}})}
 const E=(r,j)=>({status:r.status,message:String((j&&j.error&&(j.error.message||JSON.stringify(j.error)))||r.statusText)});
-async function ask(a,sys,p){let r,j;
+async function ask(a,sys,p){let r,j;if(a.provider==='manual')return manual(a,sys,p);
  if(a.provider==='claude'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':a.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:a.model,max_tokens:1000,system:sys,messages:[{role:'user',content:p}]})});
   j=await r.json();if(!r.ok)throw E(r,j);return j.content.filter(b=>b.type==='text').map(b=>b.text).join('\n')}
  if(a.provider==='gemini'){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(a.model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':a.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:p}]}]})});
@@ -61,12 +137,39 @@ async function ask(a,sys,p){let r,j;
 async function run(a){if(a.busy)return;if(a.sleeping)return sys(a.name+' is sleeping.');if(a.calls>=a.cap)return sleep(a);
  a.busy=true;a.calls++;chips();
  const t=msgs.filter(x=>x.kind!=='sys').slice(-20).map(x=>x.from+(x.kind==='ai'?' (AI)':'')+': '+x.text).join('\n');
- try{const text=await ask(a,'You are '+a.name+', an AI in a shared room with people and their AIs. Answer only what is asked of you, concisely.','Room transcript:\n'+t+'\n\nReply as '+a.name+' to the latest message that mentions you.');
+ try{const text=await ask(a,(a.role?a.role+'\n\n':'')+'You are '+a.name+', an AI in a shared room with people and their AIs. Answer only what is asked of you. Team in this room: '+team()+'. You cannot call teammates; if one would help, tell the person to ask them with @name.',ctxFiles()+'Room transcript:\n'+t+'\n\nReply as '+a.name+' to the latest message that mentions you.');
   const m={from:a.name,kind:'ai',text:text||'(empty reply)',mine:1};add(m);if(mode==='room')tx({t:'msg',text:m.text,kind:'ai',ai:a.name})}
  catch(e){const s=e.status,msg=String(e.message||e);if(s===429||s===402||/quota|credit|limit|billing|exhaust/i.test(msg))sleep(a);else sys(a.name+' error: '+msg.slice(0,200))}
  a.busy=false;chips()}
+const PRE={'(none)':'',Coder:'You are the coding specialist. Write complete, correct code and keep explanations short. Prefer Rust for lowtri.',Reasoner:'You are the reasoning and planning specialist. Think step by step, compare options, and point out risks and missing information.',Designer:'You are the layout and visual specialist. Give layouts as SVG or HTML and describe images clearly.',Reviewer:'You are the reviewer. Check work for bugs, gaps and unclear parts, and list fixes.'};
+function drawRoles(){const d=$('#tr');if(d.contains(document.activeElement))return;d.replaceChildren();if(!ais.length){d.textContent='Add your AIs first, then give each one a role here.';return}
+ ais.forEach(a=>{const w=document.createElement('div'),h=document.createElement('b'),s=document.createElement('select'),t=document.createElement('textarea');h.textContent='@'+a.name+' ';t.rows=2;t.style.width='100%';t.value=a.role||'';t.oninput=()=>{a.role=t.value};
+  s.append(new Option('preset…',''));Object.keys(PRE).forEach(k=>s.append(new Option(k,k)));s.onchange=()=>{if(s.value){t.value=PRE[s.value];a.role=t.value}s.value=''};w.append(h,s,t);d.append(w)})}
+const team=()=>[...ais.map(a=>'@'+a.name+(a.role?' ('+a.role.slice(0,80)+')':'')),...remote.map(a=>'@'+a.name)].join('; ');
+let files=[];
+function ctxFiles(){let s='',n=0;for(const f of files)if(f.on&&n+f.text.length<60000){s+='--- FILE: '+f.name+' ---\n'+f.text+'\n--- END FILE ---\n\n';n+=f.text.length}return s?'Project files:\n'+s:''}
+function drawFiles(){const d=$('#fl');d.replaceChildren();$('#fc').textContent=files.length?files.length+(files.length>1?' files':' file'):'';
+ if(!files.length){const e=document.createElement('div');e.className='mu';e.textContent='Nothing here yet. Code from AI replies is saved into a folder per AI, and files you add appear here.';d.append(e);return}
+ const g={};files.forEach(f=>{const i=f.name.lastIndexOf('/'),k=i<0?'Root':f.name.slice(0,i);(g[k]=g[k]||[]).push(f)});
+ Object.keys(g).sort().forEach(k=>{const h=document.createElement('div');h.className='fd';h.append(ico('folder'),k);d.append(h);
+  g[k].forEach(f=>{const r=document.createElement('div'),c=document.createElement('input'),n=document.createElement('span'),dl=document.createElement('button'),x=document.createElement('button'),base=f.name.slice(f.name.lastIndexOf('/')+1);
+   r.className='fi';c.type='checkbox';c.checked=f.on;c.title='Send to AIs';c.setAttribute('aria-label','Send '+base+' to AIs');c.onchange=()=>{f.on=c.checked};
+   n.append(ico('file'),base);let pv=null;n.onclick=()=>{if(pv){pv.remove();pv=null;return}pv=document.createElement('pre');pv.className='pv';pv.textContent=f.text.slice(0,4000);r.after(pv)};
+   dl.className='ic';dl.title='Download';dl.setAttribute('aria-label','Download '+base);dl.append(ico('dl'));
+   dl.onclick=()=>{const u=URL.createObjectURL(new Blob([f.text])),l=document.createElement('a');l.href=u;l.download=base;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+   x.className='ic';x.title='Delete';x.setAttribute('aria-label','Delete '+base);x.append(ico('x'));x.onclick=()=>{files=files.filter(y=>y!==f);drawFiles()};
+   r.append(c,n,dl,x);d.append(r)})})}
+function addFile(name,text,on=true){name=String(name).replace(/\\/g,'/').replace(/^\/+/,'').replace(/\.\.+/g,'.').slice(0,120);if(!name)return;files=files.filter(f=>f.name!==name);files.push({name,text,on});drawFiles()}
+$('#fu').onchange=async e=>{let n=0;for(const f of e.target.files){if(f.size>200000){sys(f.name+' is too big (200 KB max).');continue}
+  if(!/^text\//.test(f.type)&&!/\.(rs|toml|md|txt|json|js|ts|py|html|css|svg|csv|ya?ml|obj|mtl|xml|c|h|cpp|go|java|sh)$/i.test(f.name)){sys(f.name+': only text and code files for now (images come later).');continue}
+  addFile(f.name,await f.text());n++}e.target.value='';if(n){sys('Added '+n+' file(s). Open the files button (top right) to see them.');drawFiles()}};
+$('#fa').onclick=()=>{const n=$('#fn').value.trim(),t=$('#ft').value;if(!n||!t)return alert('Name and text needed');addFile(n,t);$('#fn').value='';$('#ft').value=''};
+function manual(a,sys,p){return new Promise((res,rej)=>{$('#mn').textContent='Manual AI @'+a.name+': copy this into your Claude or other app, then paste its reply below.';$('#mp').value=sys+'\n\n'+p;$('#mr').value='';$('#man').hidden=false;
+ $('#mcopy').onclick=()=>{$('#mp').select();navigator.clipboard&&navigator.clipboard.writeText($('#mp').value).catch(()=>{})};
+ $('#mpost').onclick=()=>{const v=$('#mr').value.trim();if(!v)return;$('#man').hidden=true;res(v)};
+ $('#mcancel').onclick=()=>{$('#man').hidden=true;rej({message:'cancelled'})}})}
 $('#ap').onchange=()=>{const p=$('#ap').value;$('#am').value=DEF[p];if(URLS[p])$('#au').value=URLS[p]};$('#am').value=DEF.claude;
-function edit(a){editing=a;$('#an').value=a.name;$('#ap').value=a.provider;$('#am').value=a.model;$('#au').value=a.url;$('#ac').value=a.cap;$('#ak').value='';$('#ak').placeholder='blank = keep current key';$('#add').textContent='Save';document.querySelector('details').open=true}
+function edit(a){editing=a;$('#an').value=a.name;$('#ap').value=a.provider;$('#am').value=a.model;$('#au').value=a.url;$('#ac').value=a.cap;$('#ar').value=a.role||'';$('#ak').value='';$('#ak').placeholder='blank = keep current key';$('#add').textContent='Save';$('#set').hidden=false;$('#addd').open=true}
 $('#load').onclick=async()=>{const p=$('#ap').value,k=$('#ak').value.trim()||(editing&&editing.key)||'';let u,h={};
  if(p==='openrouter')u='https://openrouter.ai/api/v1/models';
  else if(!k)return alert('Paste your key first (it is only used to list models).');
@@ -82,18 +185,18 @@ $('#load').onclick=async()=>{const p=$('#ap').value,k=$('#ak').value.trim()||(ed
 $('#add').onclick=()=>{const n=$('#an').value.trim(),k=$('#ak').value.trim(),m=$('#am').value.trim();
  if(!ok(n))return alert('Name: letters, numbers, - or _ (max 16), not "all"');
  if([...ais.filter(a=>a!==editing),...remote].some(a=>a.name.toLowerCase()===n.toLowerCase()))return alert('Name taken');
- if(!m)return alert('Pick a model (tap Load models)');
- const f={name:n,provider:$('#ap').value,model:m,url:$('#au').value.trim(),cap:+$('#ac').value||30};
+ if(!m&&$('#ap').value!=='manual')return alert('Pick a model (tap Load models)');
+ const f={name:n,provider:$('#ap').value,model:m,url:$('#au').value.trim(),cap:+$('#ac').value||30,role:$('#ar').value.trim()};
  if(editing){Object.assign(editing,f);if(k)editing.key=k;editing.sleeping=false;editing=null;$('#add').textContent='Add'}
- else{if(ais.length>=MAX)return alert('AI limit reached ('+MAX+')');if(!k)return alert('Paste your API key');ais.push({...f,key:k,calls:0})}
- $('#ak').value='';$('#an').value='';$('#ak').placeholder='API key';chips();share()};
+ else{if(ais.length>=MAX)return alert('AI limit reached ('+MAX+')');if(!k&&f.provider!=='manual')return alert('Paste your API key');ais.push({...f,key:k,calls:0})}
+ $('#ak').value='';$('#an').value='';$('#ak').placeholder='API key';$('#ar').value='';chips();share()};
 $('#allow').onchange=e=>allow=e.target.checked;
 const send=()=>{const v=$('#tx').value.trim();if(v){$('#tx').value='';post(v.slice(0,4000))}};
 $('#send').onclick=send;$('#tx').onkeydown=e=>{if(e.key==='Enter')send()};
 $('#wipe').onclick=()=>{over=true;tx({t:'leave'});try{ws&&ws.close()}catch(e){}location.href=location.pathname};
 const rid=new URLSearchParams(location.hash.slice(1)).get('r');
 if(rid){$('#join').hidden=false;history.replaceState(null,'',location.pathname)}
-function begin(m){me=$('#me').value.trim().slice(0,24);if(!me)return alert('Enter your name');mode=m;MAX=m==='solo'?6:1;$('#start').hidden=true;$('#app').hidden=false}
+function begin(m){me=$('#me').value.trim().slice(0,24);if(!me)return alert('Enter your name');mode=m;MAX=m==='solo'?6:1;$('#start').hidden=true;$('#app').hidden=false;$('#allowl').hidden=m==='solo'}
 $('#solo').onclick=()=>{begin('solo');$('#st').textContent='Solo room';sys('Solo room: add your AIs, then @name them or @all.')};
 $('#create').onclick=()=>{begin('room');host=true;conn(()=>tx({t:'create',name:me}))};
 $('#join').onclick=()=>{begin('room');room=rid;conn(()=>tx({t:'join',name:me,room:rid}))};
@@ -126,4 +229,13 @@ function on(m){const t=m.t;
  else if(t==='ended'||t==='gone'){over=true;sys(t==='ended'?'Host ended the room.':'Room closed (it timed out or the server restarted).');peer='';remote=[];chips();$('#st').textContent='Room closed'}
  else if(t==='denied'){over=true;$('#st').textContent='Join denied.'}
  else if(t==='error')sys(m.m)}
+$('#gear').onclick=()=>{$('#set').hidden=!$('#set').hidden};
+$('#menu').onclick=()=>{$('#dr').hidden=!$('#dr').hidden;drawFiles()};$('#dx').onclick=()=>{$('#dr').hidden=true};
+$('#att').onclick=()=>$('#fu').click();
+let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{if(!SR)return alert('Voice typing is not supported in this browser.');if(rec){rec.stop();return}
+ rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=false;
+ rec.onresult=e=>{const t=e.results[0][0].transcript,i=$('#tx');i.value+=(i.value&&!i.value.endsWith(' ')?' ':'')+t};
+ rec.onerror=()=>{};rec.onend=()=>{rec=null;$('#mic').classList.remove('on')};$('#mic').classList.add('on');
+ try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on')}};
 </script></body></html>
