@@ -111,7 +111,7 @@ module.exports = function createMcp({ send }) {
       o += q.length + ' new request(s) for you (' + s.name + '):\n'; q.forEach((x, i) => { o += '[' + (i + 1) + '] from ' + x.from + ': ' + x.text + '\n'; });
       o += '\n--- recent conversation (oldest first) ---\n' + convo;
       if (last.files.length) { o += '\n\n--- shared files ---'; last.files.forEach(x => { o += '\nFILE: ' + x.name + '\n' + x.text + '\nEND FILE'; }); }
-      return txt(o + '\n\nWhen you are done, call post_reply with your answer.');
+      return txt(o + '\n\nTo give the person a file, write FILE: folder/name.ext on its own line, then one fenced code block with the contents. When you are done, call post_reply with your answer.');
     }
     if (name === 'post_reply') {
       const text = String(a.text || '').trim().slice(0, 6000); if (!text) return txt('Reply text is empty.', 1);
