@@ -19,6 +19,13 @@ Using several AIs together usually means copying context between separate chats.
 - **2-person rooms:** a small relay passes chat messages between two people, with host approval, auto-reconnect, and each person's AIs shown on their own side.
 - **Clean dark interface** with code blocks, copy buttons and voice typing (your browser's built-in dictation).
 
+## Try it online
+
+A hosted demo is at **https://airoom-znhz.onrender.com**. It runs the same app, so it is the quickest way to try it, and it also supports 2-person rooms.
+
+- It runs on a free host that sleeps when idle, so the first load can take about a minute.
+- On a hosted site, the page code is delivered by the server each time. Use a dedicated key with a spending limit, or run your own copy (below) if you want full control.
+
 ## Quick start (solo room)
 
 You need a browser and any way to serve a folder.
@@ -29,7 +36,7 @@ cd AIROOM
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`, enter a name, and choose **Start solo room**. Open **Setup**, add an AI (provider, model, API key), then message it:
+Running locally is optional. It starts instantly, needs no hosting, and keeps the page code on your own device. Open `http://localhost:8080`, enter a name, and choose **Start solo room**. Open **Setup**, add an AI (provider, model, API key), then message it:
 
 ```
 @coder write a function that parses this spec
