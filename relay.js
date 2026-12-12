@@ -12,12 +12,13 @@ const srv = http.createServer((q, r) => {
       'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
     });
     r.end(fs.readFileSync(path.join(__dirname, 'index.html')));
-  } else { r.writeHead(404); r.end(); }
+  } else if (q.url.split('?')[0] === '/mcp') { mcp.http(q, r); } else { r.writeHead(404); r.end(); }
 });
 
-const wss = new WebSocketServer({ server: srv, maxPayload: 16384 });
+const wss = new WebSocketServer({ server: srv, maxPayload: 262144 });
 const rooms = new Map(); // id -> {host, guest, pending, hTok, gTok, t:{host, guest}}
 const send = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
+const mcp = require('./mcp')({ send });
 const other = role => role === 'host' ? 'guest' : 'host';
 const newTok = () => crypto.randomBytes(16).toString('hex');
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length &&
@@ -53,6 +54,7 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'ping') return; // keep-alive only
     if (m.t === 'leave') { ws.left = true; return ws.close(); }
+    if (typeof m.t === 'string' && m.t.startsWith('mc')) return mcp.ws(ws, m);
     const R = rooms.get(ws.room);
 
     if (m.t === 'create' && !ws.room) {
@@ -97,6 +99,7 @@ wss.on('connection', ws => {
   });
 
   ws.on('close', () => {
+    mcp.close(ws);
     const R = rooms.get(ws.room); if (!R) return;
     if (ws.role === 'pending') {
       if (R.pending === ws) { R.pending = null; send(R.host, { t: 'cancel' }); }

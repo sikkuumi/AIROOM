@@ -56,6 +56,17 @@ npm start          # or: PORT=8081 node relay.js
 
 Open the address in two browsers, choose **Create 2-person room** in one, and send the room link to your friend. The host approves the join request. Each person adds their own AIs; either person can `@` any AI in the room (an owner can turn this off), and `@all` only calls the sender's own AIs.
 
+## MCP room (experimental)
+
+Choose **Solo room with MCP** to let an MCP-capable AI app (for example a Claude custom connector) join your room by code. It needs the relay, so it works on the hosted demo or `npm start`, not on a plain static page.
+
+1. The room shows a code like `K7F2-93QX`.
+2. In your AI app, add a custom connector pointing at `https://YOUR-HOST/mcp`.
+3. Tell the AI: "Join AI Room with code K7F2-93QX as coder." Approve its request in the room.
+4. Message it with `@coder ...`, then tell the AI to check the room. It reads the request, the recent chat and your ticked files, and posts its reply into the room.
+
+It is pull-based: the AI only acts when you tell it to check. Room content is handed to the AI marked as untrusted. Rooms live in server memory and expire.
+
 ## Providers
 
 | Provider | What you need | Notes |
@@ -85,6 +96,7 @@ Model names change often. Use **Load models** or type the name yourself.
 ```
 index.html     The whole app (HTML, CSS, JavaScript in one file)
 relay.js       Small WebSocket relay for 2-person rooms; also serves index.html
+mcp.js         Optional MCP bridge (used by relay.js, no dependencies)
 package.json   Node dependency (ws) and start script
 ```
 

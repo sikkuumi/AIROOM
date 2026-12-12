@@ -1,62 +1,65 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="theme-color" content="#0a0710"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI Room</title>
+<meta name="theme-color" content="#262626"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI Room</title>
 <style>
-:root{color-scheme:dark;--bg:#09060f;--sf:#110c1c;--sf2:#181128;--bd:#261c3d;--ac:#792cf0;--ac2:#a67bff;--tx:#ece8f6;--mu:#8a80a6}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
-*{scrollbar-width:thin;scrollbar-color:#2c2147 transparent}
-.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:root{color-scheme:dark;--bg:#262626;--bg2:#1f1f1f;--sf:#2e2e2e;--sf2:#363636;--ln:#60606066;--pu:#3B1877;--pu2:#4a229c;--pt:#b79df0;--tx:#f2f2f2;--mu:#a3a3a3;--dim:#606060}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.005em;height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
-#start{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:28px;width:min(92vw,400px);display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px #0008}
-h2{margin:0;font-size:24px;letter-spacing:-.01em}.mu{color:var(--mu);font-size:13px;margin:0}
-.lg{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#9a5cff,#5416c9)}.lg.s{width:24px;height:24px;border-radius:8px}
-input,select,textarea,button{font:inherit;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-width:100%;transition:border-color .15s,background .15s}
-textarea{width:100%;resize:vertical}input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)}
-button{cursor:pointer}button:hover{border-color:#3a2b5f}button.pb{background:linear-gradient(135deg,var(--ac),#5b1fd0);border:0;font-weight:600}button.pb:hover{filter:brightness(1.1)}
-button.ic{background:transparent;border:0;padding:8px;color:var(--mu);display:inline-flex;align-items:center;border-radius:10px}button.ic:hover{color:var(--tx);background:#ffffff10}
-header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--bd);background:#0c0815}
-.br{display:flex;align-items:center;gap:8px;font-size:15px}
-#st{flex:1;min-width:120px;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac2);margin-right:8px}
+#start{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(700px 420px at 50% 0,#3B187755,transparent 70%)}
+.card{background:#2b2b2bf2;border:1px solid var(--ln);border-radius:26px;padding:30px;width:min(92vw,410px);display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px #0009,inset 0 1px 0 #ffffff0d}
+h2{margin:6px 0 0;font-size:28px;font-weight:700;letter-spacing:-.025em}.mu{color:var(--mu);font-size:13px;margin:0}
+.lg{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#6a3fc7,#3B1877);box-shadow:0 8px 22px #3B187799,inset 0 1px 0 #ffffff33}.lg.s{width:26px;height:26px;border-radius:8px;box-shadow:none}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 13px;max-width:100%;transition:border-color .15s,background .15s,box-shadow .15s,transform .1s}
+textarea{width:100%;resize:vertical}input::placeholder,textarea::placeholder{color:#7d7d7d}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#7a52c9;box-shadow:0 0 0 3px #3B187788}
+button{cursor:pointer}button:hover{background:var(--sf2);border-color:var(--dim)}button:active{transform:scale(.98)}
+button.pb{background:linear-gradient(135deg,var(--pu2),var(--pu));border:1px solid #6a3fc7;font-weight:600;box-shadow:0 6px 18px #3B187766}button.pb:hover{filter:brightness(1.15);background:linear-gradient(135deg,var(--pu2),var(--pu))}
+button.ic{background:transparent;border:0;padding:8px;color:var(--mu);display:inline-flex;align-items:center;border-radius:10px;box-shadow:none}button.ic:hover{color:var(--tx);background:#ffffff12}
+header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--ln);background:#262626d9;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);z-index:3}
+.br{display:flex;align-items:center;gap:9px;font-size:15px;letter-spacing:-.01em}
+#st{flex:1;min-width:120px;font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#8f6bd6;box-shadow:0 0 8px #8f6bd6;margin-right:8px}
 #link,#req{width:100%}#req{display:flex;gap:8px;align-items:center;font-size:13px}
-.circ{width:40px;height:40px;border-radius:50%;background:#792cf033;border:1px solid #a67bff55;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}.circ i{display:block;width:16px;height:2px;background:var(--tx);border-radius:2px}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px}
-.chip{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 5px;font-size:13px;cursor:pointer}.chip:hover{border-color:#3a2b5f}
-.chip button{padding:3px;border-radius:8px}.chip.all{border-color:#792cf066;color:var(--ac2);padding:6px 12px}
-.tag{flex-basis:100%;font-size:11px;font-weight:600;color:#ffb347;background:#ffb34714;border-radius:999px;padding:1px 8px;text-align:center}
-.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex:none;align-self:flex-end}.av.ai{border-radius:9px}.av.sm{width:22px;height:22px;font-size:11px;align-self:center}
-.lb{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}.rw{display:flex;gap:10px;align-items:center}
-#set,#man{margin:0 14px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;max-height:48dvh;overflow:auto}#man{display:flex;flex-direction:column;gap:8px}
-#set summary{cursor:pointer;font-weight:600;padding:4px 0}#set details+details{border-top:1px solid var(--bd);margin-top:8px;padding-top:6px}
-#set input:not([type]),#set input[type=password],#set select{width:100%}
-#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
-.row{display:flex;gap:8px}.row.me{justify-content:flex-end}.row.them{justify-content:flex-start}.row.sys{justify-content:center}
-@media(prefers-reduced-motion:no-preference){.row{animation:in .2s ease}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
-.b{max-width:min(86%,680px);padding:10px 14px;border-radius:18px;overflow-wrap:anywhere;min-width:0}
-.row.me .b{background:linear-gradient(135deg,#7a2df1,#5a1fd2);border-bottom-right-radius:6px}
-.row.them .b{background:var(--sf);border:1px solid var(--bd);border-bottom-left-radius:6px}
-.row.me .b.ai{background:#2b1560;border:1px solid #792cf080}
-.nm{font-size:12px;font-weight:600;color:var(--ac2);margin-bottom:3px;display:flex;align-items:center;gap:6px}.row.me .nm{color:#d9c8ff}
-.tg{font-size:10px;font-weight:700;letter-spacing:.04em;background:#ffffff1c;border-radius:6px;padding:1px 5px}
+.circ{width:40px;height:40px;border-radius:50%;background:#3B187766;border:1px solid #8f6bd655;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}.circ:hover{background:#3B187799;border-color:#8f6bd6aa}.circ i{display:block;width:16px;height:2px;background:var(--tx);border-radius:2px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}
+.chip{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:4px 8px 4px 5px;font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}.chip:hover{border-color:var(--dim);background:var(--sf2)}
+.chip button{padding:3px;border-radius:8px;background:transparent;border:0}.chip.all{border-color:#3B1877;background:#3B187733;color:var(--pt);padding:6px 13px}
+.tag{flex-basis:100%;font-size:11px;font-weight:600;color:#ffb347;background:#ffb34716;border-radius:999px;padding:1px 8px;text-align:center}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex:none;align-self:flex-end;box-shadow:inset 0 1px 0 #ffffff22}.av.ai{border-radius:9px}.av.sm{width:22px;height:22px;font-size:11px;align-self:center}
+.lb{display:block;font-size:12px;color:var(--mu);margin:12px 0 5px;font-weight:500}.rw{display:flex;gap:10px;align-items:center}
+#set,#man{margin:0 16px 10px;background:#2b2b2b;border:1px solid var(--ln);border-radius:20px;padding:12px 16px;max-height:48dvh;overflow:auto;box-shadow:0 12px 36px #0005}#man{display:flex;flex-direction:column;gap:8px}
+#set summary{cursor:pointer;font-weight:600;padding:5px 0}#set details+details{border-top:1px solid var(--ln);margin-top:8px;padding-top:6px}
+#set input:not([type]),#set input[type=password],#set select{width:100%}input[type=checkbox]{accent-color:#7a52c9}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(800px 360px at 50% -60px,#3B187728,transparent 70%)}
+.row{display:flex;gap:9px}.row.me{justify-content:flex-end}.row.them{justify-content:flex-start}.row.sys{justify-content:center}
+@media(prefers-reduced-motion:no-preference){.row{animation:in .22s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.b{max-width:min(86%,700px);padding:10px 15px;border-radius:20px;overflow-wrap:anywhere;min-width:0}
+.row.me .b{background:linear-gradient(135deg,var(--pu2),var(--pu));border-bottom-right-radius:6px;box-shadow:0 6px 18px #3B187744}
+.row.them .b{background:#333;border:1px solid var(--ln);border-bottom-left-radius:6px}
+.row.them .b.ai{background:#2f2a3d;border-color:#3B187799}.row.me .b.ai{background:#2d2144;border:1px solid #3B1877;box-shadow:none}
+.nm{font-size:12px;font-weight:600;color:var(--pt);margin-bottom:3px;display:flex;align-items:center;gap:6px}.row.me .nm{color:#d8c9fa}
+.tg{font-size:10px;font-weight:700;letter-spacing:.05em;background:#ffffff1a;border-radius:6px;padding:1px 6px}
 .tx{white-space:pre-wrap}.tx+.tx,.tx+.cb,.cb+.tx{margin-top:8px}
 .nt{margin-top:8px;font-size:12px;color:var(--mu)}
 .b.sys{background:transparent;color:var(--mu);font-size:12px;text-align:center;padding:2px 8px;max-width:92%}
-.cb{background:#07040c;border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-top:8px}
-.ch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;background:#120c1f;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}.ch button{font-size:11px;padding:3px 9px;text-transform:none;letter-spacing:0}
-.cb pre{margin:0;padding:10px 12px;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d9d2ee}
-footer{padding:8px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#0c0815;border-top:1px solid var(--bd)}
-.cmp{display:flex;align-items:center;gap:2px;background:var(--sf);border:1px solid var(--bd);border-radius:26px;padding:5px 6px;max-width:860px;margin:0 auto;transition:border-color .15s}.cmp:focus-within{border-color:var(--ac)}
-.cmp #tx{flex:1;min-width:0;background:transparent;border:0;padding:9px 6px;border-radius:0}
-.sb{width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ac),#5b1fd0);border:0;color:#fff}.sb:hover{filter:brightness(1.12)}#mic.on{color:#ff5c7a}
-#dr{position:absolute;top:60px;right:12px;bottom:72px;width:min(90vw,350px);z-index:6;background:#140c2290;border:1px solid #a67bff40;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 50px #000a}
-.dh{display:flex;align-items:center;gap:8px}.dh b{flex:1}
-.fd{display:flex;align-items:center;gap:6px;color:var(--ac2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}.fd .i{width:15px;height:15px}
-.fi{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 4px;border-radius:10px}.fi:hover{background:#ffffff0d}.fi span{flex:1;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;cursor:pointer;min-width:0}.fi .i{width:15px;height:15px;color:var(--mu)}.fi button.ic{padding:5px}.fi input{width:16px;height:16px;padding:0;accent-color:var(--ac)}
-pre.pv{background:#07040c;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;margin:2px 0 6px}
+.cb{background:#1b1b1b;border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin-top:8px}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:5px 7px 5px 13px;background:#222;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}.ch button{font-size:11px;padding:3px 10px;text-transform:none;letter-spacing:0;background:transparent}
+.cb pre{margin:0;padding:11px 13px;overflow-x:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e2e2e2}
+footer{padding:8px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:linear-gradient(to top,#262626 60%,#26262600)}
+.cmp{display:flex;align-items:center;gap:2px;background:#2f2f2f;border:1px solid var(--ln);border-radius:28px;padding:5px 6px;max-width:860px;margin:0 auto;box-shadow:0 10px 30px #0006;transition:border-color .15s,box-shadow .15s}
+.cmp:focus-within{border-color:#7a52c9;box-shadow:0 0 0 3px #3B187777,0 10px 30px #0006}
+.cmp #tx{flex:1;min-width:0;background:transparent;border:0;box-shadow:none;padding:10px 6px;border-radius:0}
+.sb{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--pu2),var(--pu));border:1px solid #6a3fc7;color:#fff;box-shadow:0 4px 14px #3B187788}#mic.on{color:#ff6b86}
+#dr{position:absolute;top:60px;right:12px;bottom:76px;width:min(90vw,350px);z-index:6;background:#262626d9;border:1px solid #60606099;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:24px;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 24px 60px #000a}
+.dh{display:flex;align-items:center;gap:8px}.dh b{flex:1;letter-spacing:-.01em}
+.fd{display:flex;align-items:center;gap:6px;color:var(--pt);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-top:12px}.fd .i{width:15px;height:15px}
+.fi{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 5px;border-radius:10px}.fi:hover{background:#ffffff0f}.fi span{flex:1;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;cursor:pointer;min-width:0}.fi .i{width:15px;height:15px;color:var(--mu)}.fi button.ic{padding:5px}.fi input{width:16px;height:16px;padding:0}
+pre.pv{background:#1b1b1b;border:1px solid var(--ln);border-radius:12px;padding:9px 11px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;margin:2px 0 6px}
 [hidden]{display:none!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h16"/><circle cx="9" cy="6" r="2"/><path d="M4 12h16"/><circle cx="15" cy="12" r="2"/><path d="M4 18h16"/><circle cx="8" cy="18" r="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol></defs></svg>
 <div id="start"><div class="card"><div class="lg"></div><h2>AI Room</h2><p class="mu">One room for all your AIs. Call each one with @name.</p><input id="me" placeholder="Your name" maxlength="24" autocomplete="off">
-<button id="solo" class="pb">Start solo room</button><button id="create">Create 2-person room</button><button id="join" class="pb" hidden>Join room</button>
+<button id="solo" class="pb">Start solo room</button><button id="mcp">Solo room with MCP</button><button id="create">Create 2-person room</button><button id="join" class="pb" hidden>Join room</button>
 <p class="mu">Keys stay in this tab's memory only. Closing the tab erases them.</p></div></div>
 <div id="app" hidden>
 <header><div class="br"><div class="lg s"></div><b>AI Room</b></div><div id="st"></div><label class="mu" id="allowl"><input type="checkbox" id="allow" checked> Others can use my AIs</label>
@@ -85,7 +88,7 @@ const $=s=>document.querySelector(s);
 const DEF={claude:'claude-sonnet-5-5',gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',openrouter:'',manual:''};
 const URLS={openai:'https://api.openai.com/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'};
 let me,mode,ws,peer='',ais=[],remote=[],msgs=[],allow=true,MAX=6,editing=null;
-let room='',tok='',first=null,host=false,over=false,tries=0,fails=0,rt=0,pt=0;
+let pseat='',room='',tok='',first=null,host=false,over=false,tries=0,fails=0,rt=0,pt=0;
 const ok=n=>/^[\w-]{1,16}$/.test(n)&&n.toLowerCase()!=='all';
 const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 const sys=t=>add({from:'',kind:'sys',text:t});
@@ -94,7 +97,7 @@ const X={rust:'rs',python:'py',javascript:'js',typescript:'ts',markdown:'md'};
 const NS='http://www.w3.org/2000/svg';
 const ico=n=>{const s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');s.setAttribute('class','i');u.setAttribute('href','#i-'+n);s.append(u);return s};
 const hue=s=>[...String(s||'?')].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
-function avt(name,ai,sm){const a=document.createElement('div');a.className='av'+(ai?' ai':'')+(sm?' sm':'');a.textContent=String(name||'?').charAt(0).toUpperCase();a.style.background='hsl('+hue(name)+' 50% 36%)';return a}
+function avt(name,ai,sm){const a=document.createElement('div');a.className='av'+(ai?' ai':'')+(sm?' sm':'');a.textContent=String(name||'?').charAt(0).toUpperCase();a.style.background=['#3B1877','#4a229c','#606060','#4d4d4d','#5a34b3'][hue(name)%5];return a}
 function body(b,text){const seg=t=>{t=t.replace(/^\n+|\n+$/g,'');if(!t)return;const d=document.createElement('div');d.className='tx';d.textContent=t;b.append(d)};let last=0;
  for(const g of text.matchAll(/```(\w*)\n([\s\S]*?)```/g)){seg(text.slice(last,g.index));
   const c=document.createElement('div'),h=document.createElement('div'),l=document.createElement('span'),k=document.createElement('button'),p=document.createElement('pre');
@@ -103,7 +106,7 @@ function body(b,text){const seg=t=>{t=t.replace(/^\n+|\n+$/g,'');if(!t)return;co
   p.textContent=g[2].replace(/\n$/,'');h.append(l,k);c.append(h,p);b.append(c);last=g.index+g[0].length}
  seg(text.slice(last))}
 function add(m){msgs.push(m);if(msgs.length>300)msgs.shift();
- const ai=m.kind==='ai',side=m.kind==='sys'?'sys':m.kind==='human'?(m.mine?'me':'them'):(mode==='solo'?'them':(m.mine?'me':'them'));
+ const ai=m.kind==='ai',side=m.kind==='sys'?'sys':m.kind==='human'?(m.mine?'me':'them'):(mode==='room'&&m.mine?'me':'them');
  const r=document.createElement('div'),b=document.createElement('div');r.className='row '+side;b.className='b '+m.kind;
  if(m.kind!=='sys'){const n=document.createElement('div');n.className='nm';n.append(m.from||'');if(ai){const g=document.createElement('span');g.className='tg';g.textContent='AI';n.append(g)}b.append(n)}
  if(ai)body(b,m.text);else{const t=document.createElement('div');t.className='tx';t.textContent=m.text;b.append(t)}
@@ -115,15 +118,15 @@ function add(m){msgs.push(m);if(msgs.length>300)msgs.shift();
 function chips(){const c=$('#chips');c.replaceChildren();
  const mk=(a,mine)=>{const d=document.createElement('div');d.className='chip';
   if(a.sleeping){const t=document.createElement('div');t.className='tag';t.textContent=a.name+' is sleeping';if(mine)t.onclick=()=>{a.sleeping=false;a.calls=0;chips();share()};d.append(t)}
-  d.append(avt(a.name,1,1),'@'+a.name+(mine?' · '+a.provider+' · '+a.calls+'/'+a.cap:' · '+peer)+(a.busy?' …':''));
+  d.append(avt(a.name,1,1),'@'+a.name+(mine?' · '+a.provider+' · '+a.calls+'/'+a.cap:' · '+(mode==='mcp'?'MCP':peer))+(a.busy?' …':''));
   if(mine){const e=document.createElement('button'),x=document.createElement('button');e.append(ico('edit'));x.append(ico('x'));e.title='Edit';x.title='Remove';e.onclick=()=>edit(a);x.onclick=()=>{ais=ais.filter(y=>y!==a);chips();share()};d.append(' ',e,x)}d.onclick=ev=>{if(ev.target.closest('button')||ev.target.closest('.tag'))return;ins(a.name)};c.append(d)};
  if(ais.length){const d=document.createElement('div');d.className='chip all';d.textContent='@all';d.onclick=()=>ins('all');c.append(d)}
  ais.forEach(a=>mk(a,1));remote.forEach(a=>mk(a,0));drawRoles()}
 const share=()=>peer&&tx({t:'ais',ais:ais.map(a=>({name:a.name,sleeping:!!a.sleeping}))});
 function sleep(a){if(a.sleeping)return;a.sleeping=true;sys(a.name+' is sleeping');chips();share()}
-function post(text){if(mode==='room'&&(!ws||ws.readyState!==1))return sys('Not connected right now. Wait for it to reconnect, then resend.');
+function post(text){if((mode==='room'||mode==='mcp')&&(!ws||ws.readyState!==1))return sys('Not connected right now. Wait for it to reconnect, then resend.');
  if(mode==='room'&&!peer)return sys('Waiting for your friend to join.');
- const m={from:me,kind:'human',text,mine:1};add(m);if(mode==='room')tx({t:'msg',text,kind:'human'});route(m)}
+ const m={from:me,kind:'human',text,mine:1};add(m);if(mode==='room')tx({t:'msg',text,kind:'human'});if(mode==='mcp')tx({t:'mcmsg',kind:'human',text,files:ctxArr()});route(m)}
 function route(m){const n=[...m.text.matchAll(/@([\w-]+)/g)].map(x=>x[1].toLowerCase());if(!n.length)return;const all=m.mine&&n.includes('all');
  ais.forEach(a=>{if(all||n.includes(a.name.toLowerCase())){if(!m.mine&&!allow)return sys(a.name+"'s owner hasn't allowed others to use it.");run(a)}})}
 const E=(r,j)=>({status:r.status,message:String((j&&j.error&&(j.error.message||JSON.stringify(j.error)))||r.statusText)});
@@ -138,7 +141,7 @@ async function run(a){if(a.busy)return;if(a.sleeping)return sys(a.name+' is slee
  a.busy=true;a.calls++;chips();
  const t=msgs.filter(x=>x.kind!=='sys').slice(-20).map(x=>x.from+(x.kind==='ai'?' (AI)':'')+': '+x.text).join('\n');
  try{const text=await ask(a,(a.role?a.role+'\n\n':'')+'You are '+a.name+', an AI in a shared room with people and their AIs. Answer only what is asked of you. Team in this room: '+team()+'. You cannot call teammates; if one would help, tell the person to ask them with @name.',ctxFiles()+'Room transcript:\n'+t+'\n\nReply as '+a.name+' to the latest message that mentions you.');
-  const m={from:a.name,kind:'ai',text:text||'(empty reply)',mine:1};add(m);if(mode==='room')tx({t:'msg',text:m.text,kind:'ai',ai:a.name})}
+  const m={from:a.name,kind:'ai',text:text||'(empty reply)',mine:1};add(m);if(mode==='room')tx({t:'msg',text:m.text,kind:'ai',ai:a.name});if(mode==='mcp')tx({t:'mcmsg',kind:'ai',ai:a.name,text:m.text})}
  catch(e){const s=e.status,msg=String(e.message||e);if(s===429||s===402||/quota|credit|limit|billing|exhaust/i.test(msg))sleep(a);else sys(a.name+' error: '+msg.slice(0,200))}
  a.busy=false;chips()}
 const PRE={'(none)':'',Coder:'You are the coding specialist. Write complete, correct code and keep explanations short. Prefer Rust for lowtri.',Reasoner:'You are the reasoning and planning specialist. Think step by step, compare options, and point out risks and missing information.',Designer:'You are the layout and visual specialist. Give layouts as SVG or HTML and describe images clearly.',Reviewer:'You are the reviewer. Check work for bugs, gaps and unclear parts, and list fixes.'};
@@ -147,6 +150,7 @@ function drawRoles(){const d=$('#tr');if(d.contains(document.activeElement))retu
   s.append(new Option('preset…',''));Object.keys(PRE).forEach(k=>s.append(new Option(k,k)));s.onchange=()=>{if(s.value){t.value=PRE[s.value];a.role=t.value}s.value=''};w.append(h,s,t);d.append(w)})}
 const team=()=>[...ais.map(a=>'@'+a.name+(a.role?' ('+a.role.slice(0,80)+')':'')),...remote.map(a=>'@'+a.name)].join('; ');
 let files=[];
+const ctxArr=()=>files.filter(f=>f.on).slice(0,12).map(f=>({name:f.name,text:f.text.slice(0,20000)}));
 function ctxFiles(){let s='',n=0;for(const f of files)if(f.on&&n+f.text.length<60000){s+='--- FILE: '+f.name+' ---\n'+f.text+'\n--- END FILE ---\n\n';n+=f.text.length}return s?'Project files:\n'+s:''}
 function drawFiles(){const d=$('#fl');d.replaceChildren();$('#fc').textContent=files.length?files.length+(files.length>1?' files':' file'):'';
  if(!files.length){const e=document.createElement('div');e.className='mu';e.textContent='Nothing here yet. Code from AI replies is saved into a folder per AI, and files you add appear here.';d.append(e);return}
@@ -196,23 +200,24 @@ $('#send').onclick=send;$('#tx').onkeydown=e=>{if(e.key==='Enter')send()};
 $('#wipe').onclick=()=>{over=true;tx({t:'leave'});try{ws&&ws.close()}catch(e){}location.href=location.pathname};
 const rid=new URLSearchParams(location.hash.slice(1)).get('r');
 if(rid){$('#join').hidden=false;history.replaceState(null,'',location.pathname)}
-function begin(m){me=$('#me').value.trim().slice(0,24);if(!me)return alert('Enter your name');mode=m;MAX=m==='solo'?6:1;$('#start').hidden=true;$('#app').hidden=false;$('#allowl').hidden=m==='solo'}
+function begin(m){me=$('#me').value.trim().slice(0,24);if(!me)return alert('Enter your name');mode=m;MAX=m==='room'?1:6;$('#start').hidden=true;$('#app').hidden=false;$('#allowl').hidden=m!=='room'}
 $('#solo').onclick=()=>{begin('solo');$('#st').textContent='Solo room';sys('Solo room: add your AIs, then @name them or @all.')};
 $('#create').onclick=()=>{begin('room');host=true;conn(()=>tx({t:'create',name:me}))};
+$('#mcp').onclick=()=>{begin('mcp');host=true;conn(()=>tx({t:'mccreate',name:me}))};
 $('#join').onclick=()=>{begin('room');room=rid;conn(()=>tx({t:'join',name:me,room:rid}))};
-$('#yes').onclick=()=>{tx({t:'approve'})};$('#no').onclick=()=>{tx({t:'deny'});$('#req').hidden=true};
+$('#yes').onclick=()=>{if(mode==='mcp'){tx({t:'mcseatok',name:pseat});$('#req').hidden=true}else tx({t:'approve'})};$('#no').onclick=()=>{tx(mode==='mcp'?{t:'mcseatno',name:pseat}:{t:'deny'});$('#req').hidden=true};
 // Connect; on drop, retry with backoff and resume the same seat with its token.
 function conn(f){if(f)first=f;clearTimeout(rt);let opened=false;
  const w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
  w.onopen=()=>{opened=true;tries=0;fails=0;clearInterval(pt);pt=setInterval(()=>tx({t:'ping'}),25000);
-  if(tok)tx({t:'resume',room,tok});else if(first)first()};
+  if(tok)tx(mode==='mcp'?{t:'mcresume',code:room,tok}:{t:'resume',room,tok});else if(first)first()};
  w.onclose=e=>{if(w!==ws)return;clearInterval(pt);if(!opened)fails++;if(over)return;
   const hint=fails>=3?' On Brave? Turn off Shields for this site.':'';
   if(tries>=8){$('#st').textContent='Cannot connect (code '+e.code+').'+hint+' Tap here to retry.';return}
   $('#st').textContent='Reconnecting… (code '+e.code+')'+hint;
   rt=setTimeout(()=>conn(),Math.min(1000*2**tries++,15000))};
  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)}}
-const retry=()=>{if(mode==='room'&&!over&&ws&&ws.readyState>1){tries=0;conn()}};
+const retry=()=>{if((mode==='room'||mode==='mcp')&&!over&&ws&&ws.readyState>1){tries=0;conn()}};
 $('#st').onclick=retry;document.addEventListener('visibilitychange',()=>{if(!document.hidden)retry()});
 function on(m){const t=m.t;
  if(t==='created'){room=m.room;tok=m.tok;$('#link').hidden=false;$('#link').value=location.origin+'/#r='+m.room;$('#st').textContent='Share the link. Waiting for a friend…'}
@@ -228,6 +233,12 @@ function on(m){const t=m.t;
  else if(t==='left'){sys((peer||'Your friend')+' left.');peer='';remote=[];chips();$('#link').hidden=false;$('#st').textContent='Friend left. Share the link to invite someone.'}
  else if(t==='ended'||t==='gone'){over=true;sys(t==='ended'?'Host ended the room.':'Room closed (it timed out or the server restarted).');peer='';remote=[];chips();$('#st').textContent='Room closed'}
  else if(t==='denied'){over=true;$('#st').textContent='Join denied.'}
+ else if(t==='mccreated'){room=m.room;tok=m.tok;$('#link').hidden=false;$('#link').value=m.code;$('#st').textContent='MCP room '+m.code;
+  sys('Room code '+m.code+'. In your MCP app (for example Claude), add a custom connector with the address '+location.origin+'/mcp . Then tell it: Join AI Room with code '+m.code+' as coder. Approve its request here, message it with @coder, and tell it to check the room.')}
+ else if(t==='mcresumed'){$('#st').textContent='MCP room '+m.code;sys('Reconnected.')}
+ else if(t==='mcseats'){remote=m.seats.map(n=>({name:n}));let p=m.pending[0]||'';
+  if(p&&ais.some(a=>a.name.toLowerCase()===p.toLowerCase())){tx({t:'mcseatno',name:p});sys('Declined '+p+': that name is already used by one of your AIs.');p=''}
+  pseat=p;$('#req').hidden=!p;if(p)$('#rn').textContent=p+' (MCP app) wants to join';chips()}
  else if(t==='error')sys(m.m)}
 $('#gear').onclick=()=>{$('#set').hidden=!$('#set').hidden};
 $('#menu').onclick=()=>{$('#dr').hidden=!$('#dr').hidden;drawFiles()};$('#dx').onclick=()=>{$('#dr').hidden=true};

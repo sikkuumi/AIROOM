@@ -36,6 +36,9 @@ Next: 1) image attach (reference images to Claude/Gemini), 2) Gemini image gener
 ## UI redesign (latest, syntax- and id-checked only, not run on a device)
 Dark black/purple theme (#792cf0). Chat bubbles: my messages and my AIs on the right, friend and friend's AIs on the left (solo: me right, AIs left). `@all` chip; message bar with attach (text/code files), mic (browser voice typing) and send; ⚙ opens Setup (Add AI, Team roles); round translucent ☰ button opens a Folders & files card. Code blocks in AI replies auto-save (unticked) to a folder named after the AI; files can be added as `folder/name.ext`. Not built: image attach, GLB viewer, runner/terminal, failover, pipelines, encrypted save (see FULL_BUILD_SPEC.md). MCP stays dropped.
 
+## MCP bridge (built, supersedes "MCP dropped" for the hosted relay)
+`mcp.js` (no deps) adds a stateless JSON-RPC MCP endpoint at `/mcp` (tools: join_room, get_mentions, post_reply, room_info) and WebSocket messages `mccreate/mcresume/mcmsg/mcseatok/mcseatno`. Page button "Solo room with MCP" creates a room code; MCP apps join by code plus seat token; owner approves; mentions queue per seat; replies are pushed to the page. mcp.js passes a local test with fake sockets. NOT tested: relay.js with the real `ws` package, the page in a browser, or a real Claude connector. Needs a public https address.
+
 ## Old plan (dropped, kept for reference)
 ## Next steps (in order)
 1. MCP seats (keyless): relay exposes `/mcp` (Streamable HTTP, official MCP TypeScript SDK) with tools `get_mentions`, `post_reply(mention_id, text)`, `room_info`. An @mention of an MCP AI is queued in memory (10 min TTL, capped, wiped with the room); the owner tells their own Claude/ChatGPT app "check the room". No tool lets an AI post unprompted or @ another AI.
