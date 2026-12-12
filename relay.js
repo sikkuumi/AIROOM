@@ -16,7 +16,12 @@ const srv = http.createServer((q, r) => {
 });
 
 const wss = new WebSocketServer({ server: srv, maxPayload: 262144 });
-const rooms = new Map(); // id -> {host, guest, pending, hTok, gTok, t:{host, guest}}
+const rooms = new Map(); // id -> {host, guest, pending, hTok, gTok, t:{host, guest}, code}
+const codes = new Map(); // short code -> room id
+const CA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const mkCode = () => { let c = ''; for (let i = 0; i < 8; i++) c += CA[crypto.randomInt(32)]; return c; };
+const normC = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmtC = c => c.slice(0, 4) + '-' + c.slice(4);
 const send = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
 const mcp = require('./mcp')({ send });
 const other = role => role === 'host' ? 'guest' : 'host';
@@ -36,6 +41,7 @@ function finish(id, role) {
     clearTimeout(R.t.guest);
     send(R.guest, { t: 'ended' });
     if (R.pending) R.pending.close();
+    codes.delete(R.code);
     rooms.delete(id);
   } else {
     R.guest = null; R.gTok = null;
@@ -58,14 +64,14 @@ wss.on('connection', ws => {
     const R = rooms.get(ws.room);
 
     if (m.t === 'create' && !ws.room) {
-      const id = crypto.randomUUID(), k = newTok();
-      rooms.set(id, { host: ws, guest: null, pending: null, hTok: k, gTok: null, t: {} });
+      const id = crypto.randomUUID(), k = newTok(), c = mkCode();
+      rooms.set(id, { host: ws, guest: null, pending: null, hTok: k, gTok: null, t: {}, code: c }); codes.set(c, id);
       ws.room = id; ws.role = 'host'; ws.name = String(m.name || 'host').slice(0, 24);
-      send(ws, { t: 'created', room: id, tok: k });
+      send(ws, { t: 'created', room: id, code: fmtC(c), tok: k });
     } else if (m.t === 'join' && !ws.room) {
-      const J = rooms.get(String(m.room));
+      const rid2 = codes.get(normC(m.room)) || String(m.room); const J = rooms.get(rid2);
       if (!J || J.guest || J.pending) return send(ws, { t: 'error', m: 'Room unavailable.' });
-      ws.room = String(m.room); ws.role = 'pending'; ws.name = String(m.name || 'guest').slice(0, 24);
+      ws.room = rid2; ws.role = 'pending'; ws.name = String(m.name || 'guest').slice(0, 24);
       J.pending = ws;
       send(ws, { t: 'pending' });
       send(J.host, { t: 'request', name: ws.name });
