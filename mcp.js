@@ -87,6 +87,7 @@ module.exports = function createMcp({ send }) {
   function call(name, a) {
     a = a && typeof a === 'object' ? a : {};
     if (name === 'join_room') {
+      console.log('[mcp] join_room code=' + norm(a.code).slice(0, 4) + '-' + norm(a.code).slice(4) + ' found=' + rooms.has(norm(a.code)) + ' rooms=' + rooms.size);
       if (tooManyFails()) return txt('Too many attempts. Wait a minute and try again.', 1);
       const R = rooms.get(norm(a.code)), n = String(a.name || '').trim();
       if (!R) { fails.push(Date.now()); return txt('No room with that code. Check the code with the user.', 1); }
@@ -172,5 +173,7 @@ module.exports = function createMcp({ send }) {
     }
   }, 60000).unref();
 
-  return { http, ws, close };
+  const started = Date.now();
+  const stats = () => ({ ok: true, rooms: rooms.size, uptimeSeconds: Math.round((Date.now() - started) / 1000) });
+  return { http, ws, close, stats };
 };

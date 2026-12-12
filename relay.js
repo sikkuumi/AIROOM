@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
       'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
     });
     r.end(fs.readFileSync(path.join(__dirname, 'index.html')));
-  } else if (q.url.split('?')[0] === '/mcp') { mcp.http(q, r); } else { r.writeHead(404); r.end(); }
+  } else if (q.url.split('?')[0] === '/mcp') { mcp.http(q, r); } else if (q.url === '/health') { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); r.end(JSON.stringify(mcp.stats())); } else { r.writeHead(404); r.end(); }
 });
 
 const wss = new WebSocketServer({ server: srv, maxPayload: 262144 });
