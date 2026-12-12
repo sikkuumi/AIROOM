@@ -7,7 +7,7 @@ module.exports = function createMcp({ send }) {
   const rooms = new Map(); // normalized code -> room
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const VERS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-  const TTL = 2 * 3600e3, AWAY = 5 * 60e3, MENTION_TTL = 10 * 60e3, SEAT_IDLE = 30 * 60e3;
+  const TTL = 2 * 3600e3, AWAY = 30 * 60e3, MENTION_TTL = 10 * 60e3, SEAT_IDLE = 30 * 60e3;
   const tok = () => crypto.randomBytes(16).toString('hex');
   const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length &&
     crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
