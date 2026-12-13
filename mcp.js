@@ -45,7 +45,7 @@ module.exports = function createMcp({ send }) {
       send(w, { t: 'mcresumed', code: fmt(R.code) }); pushSeats(R);
     } else if (t === 'mcmsg' && w.mroom && w.mroom.host === w) {
       const R = w.mroom, text = String(m.text || '').slice(0, 6000); if (!text) return;
-      const ai = m.kind === 'ai', from = ai ? String(m.ai || 'AI').slice(0, 16) : w.name;
+      const ai = m.kind === 'ai', from = ai ? String(m.ai || 'AI').slice(0, 16) : (String(m.from || '').slice(0, 16) || w.name);
       R.log.push({ from, ai, text, ts: Date.now() }); if (R.log.length > 100) R.log.shift();
       if (!ai) {
         const names = [...text.matchAll(/@([\w-]+)/g)].map(x => x[1].toLowerCase()), all = names.includes('all');
@@ -118,7 +118,7 @@ module.exports = function createMcp({ send }) {
       const n = Date.now(); s.posts = s.posts.filter(t => n - t < 60000);
       if (s.posts.length >= 20) return txt('Slow down: too many replies this minute.', 1);
       s.posts.push(n); R.log.push({ from: s.name, ai: true, text, ts: n }); if (R.log.length > 100) R.log.shift();
-      send(R.host, { t: 'msg', kind: 'ai', from: s.name, text });
+      send(R.host, { t: 'msg', kind: 'ai', from: s.name, text, via: 'mcp' });
       return txt('Posted to the room.');
     }
     if (name === 'room_info') {
@@ -173,7 +173,22 @@ module.exports = function createMcp({ send }) {
     }
   }, 60000).unref();
 
+  // Attach an MCP room to an existing 2-person room (same code). Host page owns it.
+  function attach(code, w) {
+    const c = norm(code);
+    if (rooms.has(c)) return;
+    const R = { code: c, host: w, hTok: tok(), seats: new Map(), log: [], born: Number.MAX_SAFE_INTEGER, t: 0 };
+    rooms.set(c, R); w.mroom = R;
+  }
+  // Re-bind after the host reconnects through the relay's resume.
+  function bind(code, w) {
+    const R = rooms.get(norm(code));
+    if (!R) return null;
+    if (!R.host || R.host.readyState !== 1) R.host = w;
+    if (R.host === w) { w.mroom = R; return R; }
+    return null;
+  }
   const started = Date.now();
   const stats = () => ({ ok: true, rooms: rooms.size, uptimeSeconds: Math.round((Date.now() - started) / 1000) });
-  return { http, ws, close, stats };
+  return { http, ws, close, stats, attach, bind };
 };

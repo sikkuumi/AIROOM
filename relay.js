@@ -60,6 +60,7 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'ping') return; // keep-alive only
     if (m.t === 'leave') { ws.left = true; return ws.close(); }
+    { const R0 = rooms.get(ws.room); if (R0 && R0.code && ws.role === 'host' && !ws.mroom) mcp.bind(R0.code, ws); }
     if (typeof m.t === 'string' && m.t.startsWith('mc')) return mcp.ws(ws, m);
     const R = rooms.get(ws.room);
 
@@ -67,6 +68,7 @@ wss.on('connection', ws => {
       const id = crypto.randomUUID(), k = newTok(), c = mkCode();
       rooms.set(id, { host: ws, guest: null, pending: null, hTok: k, gTok: null, t: {}, code: c }); codes.set(c, id);
       ws.room = id; ws.role = 'host'; ws.name = String(m.name || 'host').slice(0, 24);
+      mcp.attach(c, ws);
       send(ws, { t: 'created', room: id, code: fmtC(c), tok: k });
     } else if (m.t === 'join' && !ws.room) {
       const rid2 = codes.get(normC(m.room)) || String(m.room); const J = rooms.get(rid2);
